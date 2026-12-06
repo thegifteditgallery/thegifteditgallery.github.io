@@ -260,6 +260,13 @@ body.noBar .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .card .stepper b { color: var(--ok-ink); font-size: 13px; }
 .chip { border: 0; background: var(--card); box-shadow: var(--card-sh); }
 .chip[aria-pressed="true"] { box-shadow: none; }
+/* pull the screen down to refresh: only in the copy added to the home screen (a browser already has its own reload) */
+@media (display-mode: standalone) { html { overscroll-behavior-y: contain; } }
+#ptr { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 6px); height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font: 600 13px var(--sans); opacity: 0; pointer-events: none; z-index: 5; }
+#ptr svg { width: 24px; height: 24px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+#ptr.go svg { transform: rotate(180deg); }
+#ptr.busy svg { animation: ptrspin .8s linear infinite; }
+@keyframes ptrspin { to { transform: rotate(360deg); } }
 /* checkout */
 #s-checkout .back { width: 40px; height: 40px; border-radius: 12px; }
 #s-checkout .pagehead h1 { font-family: var(--sans); font-weight: 700; font-size: 20px; }
@@ -1027,6 +1034,48 @@ $("#coBack").onclick = () => go("shop", true);
 $("#coForm").addEventListener("submit", placeOrder);
 $("#pfile").addEventListener("change", onPhotoChosen);
 $("#adminSwitch").onclick = () => { if ($("#s-photos").hidden) go("photos", true); else go("shop", true); };
+
+/* ---------- pull the screen down to refresh (home-screen copy only, on the item list) ---------- */
+let REFRESHING = false;
+async function refreshApp() {
+  if (REFRESHING) return;
+  REFRESHING = true;
+  const ptr = $("#ptr");
+  if (ptr) { ptr.classList.add("busy"); ptr.style.opacity = 1; ptr.querySelector("span").textContent = "Refreshing…"; }
+  try {
+    await fetch(location.pathname + location.search, {cache: "reload"});      // replaces the saved copy of this page with the newest one (fails when there is no internet)
+    location.reload();                                                         // the bag and any order in progress are kept: they live in the phone's storage
+  } catch (e) {
+    REFRESHING = false;
+    if (ptr) { ptr.classList.remove("busy"); ptr.style.opacity = 0; }
+    showToast("No internet: can't refresh right now");
+  }
+}
+(function () {
+  const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if (!API_URL || !standalone || !("ontouchstart" in window)) return;
+  const ptr = document.createElement("div"); ptr.id = "ptr"; ptr.setAttribute("aria-hidden", "true");
+  ptr.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v12"/><path d="M6 12l6 6 6-6"/></svg><span>Pull down to refresh</span>';
+  document.body.appendChild(ptr);
+  const TRIGGER = 55, MAX = 85;
+  let y0 = null, dy = 0, pulling = false, main = null;
+  const blocked = t => REFRESHING || $("#s-shop").hidden || (t && t.closest && t.closest("input,textarea,select,[contenteditable],.chips"));
+  const reset = () => { y0 = null; dy = 0; pulling = false; if (main) { main.style.transition = "transform .18s"; main.style.transform = ""; } ptr.style.opacity = 0; ptr.classList.remove("go"); };
+  addEventListener("touchstart", e => { main = $("#s-shop"); y0 = (window.scrollY <= 0 && e.touches.length === 1 && !blocked(e.target)) ? e.touches[0].clientY : null; dy = 0; pulling = false; }, {passive: true});
+  addEventListener("touchmove", e => {
+    if (y0 === null) return;
+    const d = e.touches[0].clientY - y0;
+    if (d <= 4 || window.scrollY > 0) { if (pulling) reset(); else y0 = d < 0 ? null : y0; return; }
+    pulling = true; dy = Math.min(MAX, d * 0.5);
+    if (e.cancelable) e.preventDefault();
+    main.style.transition = "none"; main.style.transform = "translateY(" + dy + "px)";
+    ptr.style.opacity = Math.min(1, dy / TRIGGER); ptr.classList.toggle("go", dy >= TRIGGER);
+    ptr.querySelector("span").textContent = dy >= TRIGGER ? "Release to refresh" : "Pull down to refresh";
+  }, {passive: false});
+  const end = () => { const go = pulling && dy >= TRIGGER; if (go) { main.style.transition = "transform .18s"; main.style.transform = ""; y0 = null; pulling = false; refreshApp(); } else reset(); };
+  addEventListener("touchend", end, {passive: true});
+  addEventListener("touchcancel", reset, {passive: true});
+})();
 
 /* ---------- start ---------- */
 (function start() {
