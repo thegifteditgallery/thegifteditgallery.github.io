@@ -214,9 +214,9 @@ try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m
   #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--dark);color:#f3e6c8;padding:10px 20px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
   #toast.show{opacity:1}
   .hidden{display:none!important}
-  #loading{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;pointer-events:none;opacity:0;transition:opacity .2s;
+  #loading{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;
     background:linear-gradient(90deg,transparent,var(--gold),transparent) no-repeat;background-size:40% 100%;animation:slide 1s linear infinite}
-  #loading.on{opacity:1}
+  #loading.on{opacity:1;visibility:visible;transition:opacity .2s}
   @keyframes slide{from{background-position:-40% 0}to{background-position:140% 0}}
   .ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
@@ -677,7 +677,9 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
 
 /* iPhone Home Screen app: the page runs under the clock and battery, so that strip is painted in the page colour, light or dark, like the shop */
 /* no separate fixed strip any more (the iPhone read it as the top colour): the page header itself reaches up under the clock, exactly like the shop's */
-@media(max-width:899px){.topbar{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}}
+html{background:var(--bg)}
+/* iPhone (iOS 26) takes the clock-area colour from what sits at the very top of the page and cannot read a see-through or blurred bar: so on the phone the header is solid and the loading line stays out of sight until it is needed */
+@media(max-width:899px){.topbar{padding-top:calc(env(safe-area-inset-top,0px) + 10px);background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 .sidebar{padding-top:env(safe-area-inset-top,0px)}
 /* phone bottom menu: a floating rounded bar; icons only, the current tab also shows its name */
 @media(max-width:899px){
