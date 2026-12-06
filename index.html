@@ -791,7 +791,6 @@ html{background:var(--bg)}
   <div class="tb-actions">
     <button class="modeswitch" id="btnTheme" type="button" aria-label="Switch to dark mode" title="Switch between light and dark mode"><span class="ms-thumb" aria-hidden="true"></span><svg class="ic ms-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic ms-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
     <button class="btn iconbtn pendbtn hidden" id="pendBtn" type="button" aria-label="Sales waiting to be sent" title="Sales saved on this phone, waiting for the internet"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="nb" id="pendCount">0</span></button>
-    <button class="btn iconbtn hidden" id="btnRefresh" type="button" aria-label="Refresh the app" title="Refresh the app (loads the newest version)"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     <button class="btn iconbtn bellbtn" id="btnBell" type="button" aria-label="Notifications" title="Sales by your team"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="nb hidden" id="bellCount"></span></button>
     <button class="btn" id="btnMove" type="button"><svg class="ic" aria-hidden="true"><use href="#i-adjust"/></svg><span>Stock movement</span></button>
     <button class="btn primary" id="btnAdd" type="button" aria-label="Add item" title="Add an item"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Add</span></button>
@@ -2590,7 +2589,7 @@ $("#shareGo").onclick = async () => {
   window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
 };
 
-/* ---------- refresh the app: the button in the top bar, or pull the screen down ---------- */
+/* ---------- refresh the app: pull the screen down ---------- */
 let REFRESHING = false;
 async function refreshApp() {
   if (REFRESHING) return;
@@ -2607,10 +2606,7 @@ async function refreshApp() {
   }
 }
 (function () {
-  const b = $("#btnRefresh"); if (!b) return;
-  if (API_URL) b.classList.remove("hidden");            // the Google-hosted copy is refreshed with the browser's own button
-  b.onclick = refreshApp;
-  if (!API_URL || !("ontouchstart" in window)) return;
+  if (!API_URL || !("ontouchstart" in window)) return;       // the Google-hosted copy is refreshed with the browser's own button
   const ptr = document.createElement("div"); ptr.id = "ptr"; ptr.setAttribute("aria-hidden", "true");
   ptr.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v12"/><path d="M6 12l6 6 6-6"/></svg><span>Pull down to refresh</span>';
   document.body.appendChild(ptr);
