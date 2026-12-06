@@ -955,11 +955,19 @@ async function removePhoto(sku) {
   store.set("ge_items", JSON.stringify(DATA));
   renderPhotos(); showToast("Photo removed");
 }
+function showStaffBar() {                                  // a staff phone (signed in to the stock app with the staff PIN): only a way back
+  $("#adminTxt").textContent = "Staff view · customers don't see this";
+  $("#adminSwitch").hidden = true;
+  $("#admin").hidden = false;
+  document.body.classList.add("isAdmin");
+}
 async function checkAdmin() {
   SESSION = store.get("giftedit_session") || "";
-  if (!SESSION || !API_URL || store.sget("ge_custview") === "1") return;
+  if (store.sget("ge_custview") === "1") return;
+  if (!SESSION && store.get("giftedit_pin") && API_URL) return showStaffBar();
+  if (!SESSION || !API_URL) return;
   let r; try { r = await api("config", {}, SESSION); } catch (e) { return; }
-  if (!r || !r.ok || !r.data || r.data.role !== "owner") return;
+  if (!r || !r.ok || !r.data || r.data.role !== "owner") { if (store.get("giftedit_pin")) showStaffBar(); return; }
   ADMIN = true;
   $("#admin").hidden = false;
   document.body.classList.add("isAdmin");
