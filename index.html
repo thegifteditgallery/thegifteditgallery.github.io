@@ -658,6 +658,10 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
 :root[data-theme="dark"] .dtabs-m{background:#1b1512}
 :root[data-theme="dark"] .seg label:has(input:checked){background:var(--gold);color:#1b1512;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 :root[data-theme="dark"] .seg label:has(input:checked) span{font-weight:700}
+/* option rows (Stock in / Sale / Adjust, Paid with): no frame around the group; each option is its own pill */
+.seg,:root[data-theme="dark"] .seg{background:transparent;border:0;padding:0;gap:8px;overflow:visible}
+.seg label{border:1px solid var(--line);border-radius:10px}
+.seg label:has(input:checked){border-color:transparent}
 /* dark mode: the Sell button on each item is a clear gold button (it was dark on a dark card) */
 :root[data-theme="dark"] .btn.out,:root[data-theme="dark"] .btn.out:hover{background:var(--gold);border-color:var(--gold);color:#1b1512}
 /* readable text on the gold buttons (dark brown on gold) */
