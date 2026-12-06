@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'">
+<script>/* never run inside someone else's page (clickjacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}document.documentElement.style.display="none"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f4ed" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#181311" media="(prefers-color-scheme: dark)">
@@ -490,12 +492,21 @@ let ADMIN = false, SESSION = "", PHOTOS = {};          // PHOTOS: sku -> data UR
 let ORDER = null;                 // the order the customer just placed
 let busy = false;
 
+/* A random code that stays on this phone and goes with each request, so the server can slow down one phone that sends a flood of orders. Not a password; nothing private. */
+const DEV = (function () {
+  try {
+    let d = store.get("ge_dev");
+    if (!d || d.length < 16) { d = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); store.set("ge_dev", d); }
+    return d;
+  } catch (e) { return ""; }
+})();
+
 /* ---------- talking to the shop's server (no sign-in needed for customers) ---------- */
 function api(action, payload, session, ms) {
   if (!API_URL) return Promise.reject(new Error("The shop is not connected yet."));
   const ctl = typeof AbortController === "function" ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), ms || 40000) : 0;
-  const body = {action, payload: payload || {}};
+  const body = {action, payload: Object.assign(DEV ? {dev: DEV} : {}, payload || {})};
   if (session) body.session = session;
   return fetch(API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined})
     .then(r => r.json())
