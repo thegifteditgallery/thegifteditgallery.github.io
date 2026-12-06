@@ -511,6 +511,13 @@ try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m
   #toast.ok .tic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
   #toast.ok b{display:block;font-size:14px;font-weight:700}
   #toast.ok small{display:block;font-size:12.5px;opacity:.85}
+  #btnRefresh.spin .ic{animation:refspin .8s linear infinite}
+  @keyframes refspin{to{transform:rotate(360deg)}}
+  html{overscroll-behavior-y:contain}
+  #ptr{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 58px);height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font:600 13px var(--ui,"Segoe UI",system-ui,sans-serif);opacity:0;pointer-events:none;z-index:5}
+  #ptr svg{width:24px;height:24px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+  #ptr.go svg{transform:rotate(180deg)}
+  #ptr.busy svg{animation:refspin .8s linear infinite}
   .bellbtn{position:relative}
   .bellbtn .nb{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--out);color:#fff;font:700 11px/19px "Segoe UI",system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
   .bellbtn.ring .ic{animation:bellring .9s ease}
@@ -740,6 +747,7 @@ html{background:var(--bg)}
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
   <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16M10 9v12"/></symbol>
   <symbol id="i-logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2b2320"/><g fill="none" stroke="#d1a65a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><rect x="212" y="82" width="89" height="61" rx="14"/><path d="M241 143v30M272 143v30"/><path d="M175 245a67 67 0 0 1 67-67h28a67 67 0 0 1 67 67v100a65 65 0 0 1-65 65h-32a65 65 0 0 1-65-65z"/><path d="M226 282h62M226 321h40" stroke-width="16"/></g><g fill="#d1a65a"><circle cx="108" cy="149" r="9"/><circle cx="400" cy="120" r="14"/><circle cx="436" cy="168" r="8"/></g></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
@@ -783,6 +791,7 @@ html{background:var(--bg)}
   <div class="tb-actions">
     <button class="modeswitch" id="btnTheme" type="button" aria-label="Switch to dark mode" title="Switch between light and dark mode"><span class="ms-thumb" aria-hidden="true"></span><svg class="ic ms-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic ms-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
     <button class="btn iconbtn pendbtn hidden" id="pendBtn" type="button" aria-label="Sales waiting to be sent" title="Sales saved on this phone, waiting for the internet"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="nb" id="pendCount">0</span></button>
+    <button class="btn iconbtn hidden" id="btnRefresh" type="button" aria-label="Refresh the app" title="Refresh the app (loads the newest version)"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     <button class="btn iconbtn bellbtn" id="btnBell" type="button" aria-label="Notifications" title="Sales by your team"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="nb hidden" id="bellCount"></span></button>
     <button class="btn" id="btnMove" type="button"><svg class="ic" aria-hidden="true"><use href="#i-adjust"/></svg><span>Stock movement</span></button>
     <button class="btn primary" id="btnAdd" type="button" aria-label="Add item" title="Add an item"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Add</span></button>
@@ -2580,6 +2589,50 @@ $("#shareGo").onclick = async () => {
   if (navigator.share) { try { await navigator.share({text: t}); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
 };
+
+/* ---------- refresh the app: the button in the top bar, or pull the screen down ---------- */
+let REFRESHING = false;
+async function refreshApp() {
+  if (REFRESHING) return;
+  REFRESHING = true;
+  const b = $("#btnRefresh"), ptr = $("#ptr");
+  if (b) b.classList.add("spin"); if (ptr) { ptr.classList.add("busy"); ptr.style.opacity = 1; ptr.querySelector("span").textContent = "Refreshing…"; }
+  try {
+    await fetch(location.pathname + location.search, {cache: "reload"});      // replaces the saved copy of this page with the newest one (fails when there is no internet)
+    location.reload();                                                         // sign-in, PIN, name and sales waiting on this phone are kept: they live in the phone's storage
+  } catch (e) {
+    REFRESHING = false;
+    if (b) b.classList.remove("spin"); if (ptr) { ptr.classList.remove("busy"); ptr.style.opacity = 0; }
+    toast("No internet: can't refresh right now");
+  }
+}
+(function () {
+  const b = $("#btnRefresh"); if (!b) return;
+  if (API_URL) b.classList.remove("hidden");            // the Google-hosted copy is refreshed with the browser's own button
+  b.onclick = refreshApp;
+  if (!API_URL || !("ontouchstart" in window)) return;
+  const ptr = document.createElement("div"); ptr.id = "ptr"; ptr.setAttribute("aria-hidden", "true");
+  ptr.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v12"/><path d="M6 12l6 6 6-6"/></svg><span>Pull down to refresh</span>';
+  document.body.appendChild(ptr);
+  const main = document.querySelector("main"), TRIGGER = 55, MAX = 85;
+  let y0 = null, dy = 0, pulling = false;
+  const blocked = t => REFRESHING || document.querySelector("dialog[open]") || document.getElementById("app").classList.contains("drawer") || (t && t.closest && t.closest("input,textarea,select,[contenteditable],#sbNav,.nt-list"));
+  const reset = () => { y0 = null; dy = 0; pulling = false; main.style.transition = "transform .18s"; main.style.transform = ""; ptr.style.opacity = 0; ptr.classList.remove("go"); };
+  addEventListener("touchstart", e => { y0 = (window.scrollY <= 0 && e.touches.length === 1 && !blocked(e.target)) ? e.touches[0].clientY : null; dy = 0; pulling = false; }, {passive: true});
+  addEventListener("touchmove", e => {
+    if (y0 === null) return;
+    const d = e.touches[0].clientY - y0;
+    if (d <= 4 || window.scrollY > 0) { if (pulling) reset(); else y0 = d < 0 ? null : y0; return; }
+    pulling = true; dy = Math.min(MAX, d * 0.5);
+    if (e.cancelable) e.preventDefault();
+    main.style.transition = "none"; main.style.transform = "translateY(" + dy + "px)";
+    ptr.style.opacity = Math.min(1, dy / TRIGGER); ptr.classList.toggle("go", dy >= TRIGGER);
+    ptr.querySelector("span").textContent = dy >= TRIGGER ? "Release to refresh" : "Pull down to refresh";
+  }, {passive: false});
+  const end = () => { const go = pulling && dy >= TRIGGER; if (go) { main.style.transition = "transform .18s"; main.style.transform = ""; y0 = null; pulling = false; refreshApp(); } else reset(); };
+  addEventListener("touchend", end, {passive: true});
+  addEventListener("touchcancel", reset, {passive: true});
+})();
 
 /* ---------- start ---------- */
 (async () => {
