@@ -364,7 +364,7 @@ body.isAdmin::before { content: ""; position: fixed; left: 0; right: 0; top: 0; 
 <div id="admin" class="adminbar" hidden>
   <div class="wrap">
     <a class="adminback" id="adminBack" href="../">&lsaquo; Stock app</a>
-    <span id="adminTxt">Signed in as admin · only you see this</span>
+    <span id="adminTxt"></span>
     <button type="button" id="adminSwitch">Item photos</button>
   </div>
 </div>
@@ -967,7 +967,6 @@ async function removePhoto(sku) {
   renderPhotos(); showToast("Photo removed");
 }
 function showStaffBar() {                                  // a staff phone (signed in to the stock app with the staff PIN): only a way back
-  $("#adminTxt").textContent = "Staff view · customers don't see this";
   $("#adminSwitch").hidden = true;
   $("#admin").hidden = false;
   document.body.classList.add("isAdmin");
