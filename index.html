@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; object-src 'none'; base-uri 'none'">
+<script>/* never run inside someone else's page (clickjacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}document.documentElement.style.display="none"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f4ed" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14100e" media="(prefers-color-scheme: dark)">
@@ -1204,7 +1206,20 @@ const GOOGLE_ON = !!(API_URL && GOOGLE_CLIENT_ID);
 const OFFLINE_MSG = "Internet connectivity weak. Check your connection and try again.";
 const NOT_RECORDED_MSG = "Internet connectivity weak, not recorded.";
 
+// A random code that stays on this phone. It is sent with every request so the server can tell that a sale was recorded on THIS phone
+// (a colleague who knows the shared staff PIN cannot cancel it from another phone). It is not a password and carries nothing private.
+const DEV = (function () {
+  try {
+    let d = localStorage.getItem("giftedit_dev");
+    if (!d || d.length < 16) {
+      const a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
+      d = Array.from(a, x => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem("giftedit_dev", d);
+    }
+    return d;
+  } catch (e) { return ""; }
+})();
 function gas(action, payload, quiet) {
+  payload = DEV ? Object.assign({dev: DEV}, payload || {}) : payload;
   const L = d => { if (!quiet) loading(d); };        // quiet: the background check never shows the loading bar
   if (API_URL) {
     L(1);
