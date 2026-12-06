@@ -658,17 +658,8 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
 :root[data-theme="dark"] .dtabs-m{background:#1b1512}
 :root[data-theme="dark"] .seg label:has(input:checked){background:var(--gold);color:#1b1512;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 :root[data-theme="dark"] .seg label:has(input:checked) span{font-weight:700}
-/* dark mode: pop-up sheets (Record a sale ...) and the Sell button have a clear edge, so their shape reads against the dark page */
-:root[data-theme="dark"] dialog{background:#2a211c;box-shadow:0 0 0 1px rgba(243,230,200,.26),0 -10px 44px rgba(0,0,0,.75)}
-:root[data-theme="dark"] dialog::backdrop{background:rgba(0,0,0,.74)}
-:root[data-theme="dark"] .dlg-head{border-bottom:1px solid rgba(243,230,200,.16)}
-:root[data-theme="dark"] .dlg-foot{background:#221a16;border-top:1px solid rgba(243,230,200,.16)}
-:root[data-theme="dark"] dialog input,:root[data-theme="dark"] dialog select,:root[data-theme="dark"] dialog textarea{background:#17120f;border-color:rgba(243,230,200,.24)}
-:root[data-theme="dark"] dialog input[readonly]{background:#221a16;color:var(--muted);border-style:dashed}
-:root[data-theme="dark"] dialog .seg{background:#17120f;border-color:rgba(243,230,200,.24)}
-:root[data-theme="dark"] .fab{background:linear-gradient(180deg,#e2c084,#c79d5a)!important;color:#1f1610!important;font-weight:700;box-shadow:0 0 0 2px rgba(243,230,200,.4),0 10px 26px -6px rgba(0,0,0,.8)!important}
-:root[data-theme="dark"] dialog input:focus,:root[data-theme="dark"] dialog select:focus,:root[data-theme="dark"] dialog textarea:focus{border-color:var(--gold)}
-input[readonly]{opacity:.85}
+/* dark mode: the Sell button on each item is a clear gold button (it was dark on a dark card) */
+:root[data-theme="dark"] .btn.out,:root[data-theme="dark"] .btn.out:hover{background:var(--gold);border-color:var(--gold);color:#1b1512}
 /* readable text on the gold buttons (dark brown on gold) */
 .btn.primary,.topbar .btn.primary,.fab{color:#2b2320 !important;text-shadow:none}
 .btn.primary:hover{background:linear-gradient(180deg,#cfae77,#b8935a) !important;border-color:#a07c46 !important}
@@ -2118,13 +2109,14 @@ function syncMove(resetPrice) {
     : `Currently ${int(p.stock)} in stock · price ${price(p.sell_price)}`;
   $("#priceWrap").classList.toggle("hidden", !isOwner() && t !== "OUT");
   $("#m_price").readOnly = !isOwner();                              // staff cannot change the price: it is the price saved for the item
-  $("#priceLabel").textContent = isOwner() ? "Unit price" : "Price (fixed)";
+  $("#priceLabel").textContent = isOwner() ? "Unit price" : "Price";
   $("#payWrap").classList.toggle("hidden", t !== "OUT");
   $("#typeRow").classList.toggle("hidden", !isOwner()); $("#moveTitle").textContent = isOwner() ? "Stock movement" : "Record a sale";
   $("#m_qtyLabel").textContent = t === "ADJUST" ? "Change (+ or −)" : "Quantity";
   $("#m_hint").textContent = t === "IN" ? (isOwner() ? "Adds a new batch. Unit price = what you paid per item for this batch; the oldest items are sold first, each at its own cost." : "Adds the items you received to stock.")
-    : t === "OUT" ? (isOwner() ? "Removes from stock. Unit price = what the customer paid per item." : "Removes from stock at the shop price. Only the admin can change a price.") + (Number($("#m_qty").value) > 0 && Number($("#m_price").value) >= 0 && $("#m_price").value !== "" ? "  Total: " + price(Number($("#m_qty").value) * Number($("#m_price").value)) : "")
+    : t === "OUT" ? (isOwner() ? "Removes from stock. Unit price = what the customer paid per item." : "") + (Number($("#m_qty").value) > 0 && Number($("#m_price").value) >= 0 && $("#m_price").value !== "" ? (isOwner() ? "  " : "") + "Total: " + price(Number($("#m_qty").value) * Number($("#m_price").value)) : "")
     : "Correct the count after a stocktake, breakage or loss. Use a negative number to remove.";
+  $("#m_hint").classList.toggle("hidden", !$("#m_hint").textContent.trim());      // nothing to say (staff, before a quantity is typed): no empty gap
   if (resetPrice) $("#m_price").value = t === "OUT" ? p.sell_price : (isOwner() ? p.cost_price : "");
 }
 $("#m_sku").onchange = () => syncMove(true);
