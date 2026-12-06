@@ -758,7 +758,7 @@ html{background:var(--bg)}
       </div>
       <button class="sb-item" type="button" data-tab="insights" data-owner title="Insights (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span>Insights</span></button>
       <button class="sb-item" type="button" data-tab="inventory" title="Inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
-      <button class="sb-item" type="button" data-tab="orders" data-owner title="Online shop orders (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Orders</span><span class="nbadge hidden" data-ordbadge></span></button>
+      <button class="sb-item" type="button" data-tab="orders" title="Online shop orders"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Orders</span><span class="nbadge hidden" data-ordbadge></span></button>
       <button class="sb-item" type="button" data-tab="movements" title="History"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
       <button class="sb-item" type="button" data-tab="team" data-owner title="Team (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Team</span></button>
       <button class="sb-item" id="btnDownload" type="button" title="Open the Google Sheet (admin only)" aria-label="Open Google Sheets"><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span>Google Sheets</span></button>
@@ -783,7 +783,7 @@ html{background:var(--bg)}
 <nav class="bottomnav" id="bottomNav" aria-label="Pages">
   <button class="bn-item" type="button" data-tab="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-dash"/></svg><span>Dashboard</span></button>
   <button class="bn-item" type="button" data-tab="inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
-  <button class="bn-item" type="button" data-tab="orders" data-owner><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Orders</span><span class="nbadge hidden" data-ordbadge></span></button>
+  <button class="bn-item" type="button" data-tab="orders"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Orders</span><span class="nbadge hidden" data-ordbadge></span></button>
   <button class="bn-item" type="button" data-tab="movements"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
   <button class="bn-item" type="button" data-tab="team" data-owner><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Team</span></button>
 </nav>
@@ -1374,7 +1374,7 @@ function applyRole() {
   $("#moveType").classList.toggle("hidden", !o); if (!o) $("#moveType").value = "";
   $("#btnMove span").textContent = o ? "Stock movement" : "Record a sale";
   $("#roleFoot").textContent = o ? "Admin" : "Staff";
-  if ((CURTAB === "team" || CURTAB === "insights" || CURTAB === "orders") && !o) showTab("dashboard", true);
+  if ((CURTAB === "team" || CURTAB === "insights") && !o) showTab("dashboard", true);
   setOrdBadge(ORD_NEW);
   showDTab(DTAB);
 }
@@ -1436,7 +1436,7 @@ function showDTab(name) {                      // switch between Overview / Sale
   updateNav();
 }
 function showTab(name, localOnly) {            // localOnly: draw from what is already on the phone, no server trip
-  if ((name === "team" || name === "insights" || name === "orders") && !isOwner()) name = "dashboard";
+  if ((name === "team" || name === "insights") && !isOwner()) name = "dashboard";
   CURTAB = name;
   document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
   updateNav();
@@ -2262,13 +2262,12 @@ $("#formCancel").onsubmit = async e => {
   finally { btn.disabled = false; }
 };
 
-/* ---- online shop orders (admin) ---- */
+/* ---- online shop orders (staff see them and hand them over; only the admin confirms payment or cancels a paid order) ---- */
 function setOrdBadge(n) {
   ORD_NEW = Number(n) || 0;
-  document.querySelectorAll("[data-ordbadge]").forEach(b => { b.textContent = ORD_NEW > 99 ? "99+" : String(ORD_NEW); b.classList.toggle("hidden", !ORD_NEW || !isOwner()); });
+  document.querySelectorAll("[data-ordbadge]").forEach(b => { b.textContent = ORD_NEW > 99 ? "99+" : String(ORD_NEW); b.classList.toggle("hidden", !ORD_NEW); });
 }
 async function loadOrders(quiet) {
-  if (!isOwner()) return;
   ORD_LOADING = !ORDERS.length; ORD_ERR = ""; renderOrders();
   try { const d = await request("orders", {}, quiet); ORDERS = d.orders || []; ORD_AT = Date.now(); setOrdBadge(d.new_count); }
   catch (e) { ORD_ERR = e.message; }
@@ -2284,9 +2283,13 @@ function ordCard(o) {
   if (o.pay === "MoMo") pay = o.txn ? `MoMo · transaction ID <b>${esc(o.txn)}</b>` : (o.status === "New" ? "MoMo · waiting for the customer's transaction ID" : "MoMo");
   else pay = "Cash · the customer confirms on WhatsApp";
   const warn = o.status === "New" && o.pay === "MoMo" && !o.txn;
-  const acts = o.status === "New" ? `<button class="btn primary" type="button" data-oact="orderPaid" data-oid="${esc(o.id)}">Mark as paid</button><button class="btn danger" type="button" data-oact="orderCancel" data-oid="${esc(o.id)}">Cancel</button>`
-    : o.status === "Paid" ? `<button class="btn primary" type="button" data-oact="orderDelivered" data-oid="${esc(o.id)}">Delivered</button><button class="btn danger" type="button" data-oact="orderCancel" data-oid="${esc(o.id)}">Cancel</button>`
-    : o.status === "Delivered" ? `<button class="btn danger" type="button" data-oact="orderCancel" data-oid="${esc(o.id)}">Cancel</button>` : "";
+  const own = isOwner();
+  const bPaid = `<button class="btn primary" type="button" data-oact="orderPaid" data-oid="${esc(o.id)}">Mark as paid</button>`;
+  const bDeliv = `<button class="btn primary" type="button" data-oact="orderDelivered" data-oid="${esc(o.id)}">Delivered</button>`;
+  const bCancel = `<button class="btn danger" type="button" data-oact="orderCancel" data-oid="${esc(o.id)}">Cancel</button>`;
+  const acts = o.status === "New" ? (own ? bPaid : '<span class="subtle">Waiting for the admin to confirm the payment.</span>') + bCancel
+    : o.status === "Paid" ? bDeliv + (own ? bCancel : "")
+    : o.status === "Delivered" ? (own ? bCancel : "") : "";
   return `<div class="ocard${o.status === "New" ? " isnew" : ""}">
     <div class="ohead"><b>${esc(o.id)}</b><span class="ostat ${esc(o.status)}">${esc(o.status)}</span><span class="when">${esc(o.placed)}</span></div>
     <div class="ocust"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="${waCustomer(o)}" target="_blank" rel="noopener">WhatsApp</a></div>
