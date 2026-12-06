@@ -1087,7 +1087,7 @@ html{background:var(--bg)}
     <div class="full"><label>Or type or scan with a scanner</label><div class="rowflex"><input id="scanType" autocomplete="off" autocapitalize="off" placeholder="Barcode or SKU"><button type="button" class="btn" id="scanOk">OK</button></div></div>
     <div class="full hidden" id="scanLink"><label>No item has this code yet. Link it to</label><div class="rowflex"><select id="scanPick"></select><button type="button" class="btn primary" id="scanSave">Link</button></div></div>
   </div>
-  <div class="dlg-foot"><button type="button" class="btn" id="scanClose">Close</button></div>
+  <div class="dlg-foot"><button type="button" class="btn" id="scanClose" autofocus>Close</button></div>
 </dialog>
 
 <dialog id="dlgShare">
@@ -2481,6 +2481,7 @@ async function openScan(cb, title) {
   $("#scanTitle").textContent = title || "Scan a code"; $("#scanType").value = ""; $("#scanLink").classList.add("hidden"); $("#scanCam").classList.remove("hidden");
   scanMsg("Starting the camera…");
   if (!$("#dlgScan").open) $("#dlgScan").showModal();
+  if (!matchMedia("(pointer: coarse)").matches) $("#scanType").focus();      // on a phone the keyboard must not pop up over the camera; a desktop with a hand scanner types into the box
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) { scanMsg("Scanning needs the main app link (the secure one). You can still type the code below.", true); return; }
   try {
     SCAN.on = true;
@@ -2488,7 +2489,7 @@ async function openScan(cb, title) {
       const want = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf", "qr_code"];
       let fm = want; try { const sup = await BarcodeDetector.getSupportedFormats(); fm = want.filter(f => sup.includes(f)); } catch (e) {}
       const det = new BarcodeDetector({formats: fm});
-      SCAN.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: "environment"}}, audio: false});
+      SCAN.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: "environment"}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false});
       const v = $("#scanVideo"); v.srcObject = SCAN.stream; await v.play().catch(() => {});
       scanMsg("Point the camera at the barcode or QR code.");
       SCAN.timer = setInterval(async () => {
@@ -2498,9 +2499,12 @@ async function openScan(cb, title) {
     } else {
       await loadZXing();
       if (!SCAN.on) return;
-      SCAN.reader = new ZXing.BrowserMultiFormatReader();
+      const F = ZXing.BarcodeFormat, hints = new Map();
+      hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [F.QR_CODE, F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF, F.DATA_MATRIX]);
+      SCAN.reader = new ZXing.BrowserMultiFormatReader(hints, 200);
       scanMsg("Point the camera at the barcode or QR code.");
-      SCAN.reader.decodeFromVideoDevice(null, "scanVideo", (res) => { if (res && SCAN.on) gotCode(res.getText()); });
+      // a sharper picture (the iPhone gives a small one unless asked) so a small code has enough dots to read
+      SCAN.reader.decodeFromConstraints({video: {facingMode: {ideal: "environment"}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false}, "scanVideo", (res) => { if (res && SCAN.on) gotCode(res.getText()); }).catch(e => { if (!SCAN.on) return; SCAN.on = false; scanMsg((e && e.name === "NotAllowedError") ? "The camera is blocked. Allow the camera for this page in your browser settings, or type the code below." : (e && e.message) || "The camera could not start. You can type the code below.", true); });
     }
   } catch (e) {
     SCAN.on = false;
