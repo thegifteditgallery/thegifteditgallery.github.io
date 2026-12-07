@@ -1483,7 +1483,7 @@ function showTab(name, localOnly) {            // localOnly: draw from what is a
   if (name === "dashboard" || name === "team") loadDashboard(localOnly);
   if (name === "insights") loadInsights(localOnly);
   if (name === "inventory") renderInventory();
-  if (name === "orders") { if (localOnly && ORD_AT) renderOrders(); else loadOrders(); }
+  if (name === "orders") { if (localOnly && ORD_AT) renderOrders(); else loadOrders(!!ORD_AT); }
   if (name === "movements" && !localOnly) loadMovements();
 }
 function go(tab, dtab) {
@@ -1536,7 +1536,7 @@ function applyBoot(d) {
 }
 function loadBoot() {
   if (!bootInflight) {
-    bootInflight = request("boot", {by: WHO, recent: 30}).then(d => { if (d.v === undefined || d.v !== CHG) HCACHE = {}; CHG = d.v === undefined ? null : d.v; LAST_FULL = Date.now(); applyBoot(d); saveCache(d); noteCheck(); schedulePrefetch(); return d; })
+    bootInflight = request("boot", {by: WHO, recent: 30}).then(d => { if (d.v === undefined || d.v !== CHG) HCACHE = {}; CHG = d.v === undefined ? null : d.v; LAST_FULL = Date.now(); applyBoot(d); saveCache(d); noteCheck(); schedulePrefetch(); prefetchOrders(); return d; })
       .finally(() => { bootInflight = null; });
   }
   return bootInflight;
@@ -2309,6 +2309,16 @@ $("#formCancel").onsubmit = async e => {
 function setOrdBadge(n) {
   ORD_NEW = Number(n) || 0;
   document.querySelectorAll("[data-ordbadge]").forEach(b => { b.textContent = ORD_NEW > 99 ? "99+" : String(ORD_NEW); b.classList.toggle("hidden", !ORD_NEW); });
+}
+/* right after sign-in, quietly fetch the orders so the Orders tab opens with them already there (once per visit; not in the background tab) */
+let ORD_PRE = false;
+function prefetchOrders() {
+  if (window.NO_PREFETCH || ORD_AT || ORD_PRE) return;
+  ORD_PRE = true;
+  setTimeout(async () => {
+    try { if (!ORD_AT && !document.hidden) { const d = await request("orders", {}, true); if (!ORD_AT) { ORDERS = d.orders || []; ORD_AT = Date.now(); setOrdBadge(d.new_count); if (CURTAB === "orders") renderOrders(); } } } catch (e) { /* the tab loads them itself when opened */ }
+    ORD_PRE = false;
+  }, 1500);
 }
 async function loadOrders(quiet) {
   ORD_LOADING = !ORDERS.length; ORD_ERR = ""; renderOrders();
