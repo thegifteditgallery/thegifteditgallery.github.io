@@ -1536,7 +1536,7 @@ function applyBoot(d) {
 }
 function loadBoot() {
   if (!bootInflight) {
-    bootInflight = request("boot", {by: WHO, recent: 30}).then(d => { if (d.v === undefined || d.v !== CHG) HCACHE = {}; CHG = d.v === undefined ? null : d.v; LAST_FULL = Date.now(); applyBoot(d); saveCache(d); noteCheck(); schedulePrefetch(); prefetchOrders(); return d; })
+    bootInflight = request("boot", {by: WHO, recent: 30, orders: !ORD_AT}).then(d => { if (d.v === undefined || d.v !== CHG) HCACHE = {}; CHG = d.v === undefined ? null : d.v; LAST_FULL = Date.now(); applyBoot(d); takeOrders(d); saveCache(d.ord ? Object.assign({}, d, {ord: undefined}) : d); noteCheck(); schedulePrefetch(); return d; })
       .finally(() => { bootInflight = null; });
   }
   return bootInflight;
@@ -2310,15 +2310,11 @@ function setOrdBadge(n) {
   ORD_NEW = Number(n) || 0;
   document.querySelectorAll("[data-ordbadge]").forEach(b => { b.textContent = ORD_NEW > 99 ? "99+" : String(ORD_NEW); b.classList.toggle("hidden", !ORD_NEW); });
 }
-/* right after sign-in, quietly fetch the orders so the Orders tab opens with them already there (once per visit; not in the background tab) */
-let ORD_PRE = false;
-function prefetchOrders() {
-  if (window.NO_PREFETCH || ORD_AT || ORD_PRE) return;
-  ORD_PRE = true;
-  setTimeout(async () => {
-    try { if (!ORD_AT && !document.hidden) { const d = await request("orders", {}, true); if (!ORD_AT) { ORDERS = d.orders || []; ORD_AT = Date.now(); setOrdBadge(d.new_count); if (CURTAB === "orders") renderOrders(); } } } catch (e) { /* the tab loads them itself when opened */ }
-    ORD_PRE = false;
-  }, 1500);
+/* the first load also brings the orders (the customers' names and phones are NOT kept in the saved copy on the phone) */
+function takeOrders(d) {
+  if (!d.ord || ORD_AT) return;
+  ORDERS = d.ord.orders || []; ORD_AT = Date.now(); setOrdBadge(d.ord.new_count);
+  if (CURTAB === "orders") renderOrders();
 }
 async function loadOrders(quiet) {
   ORD_LOADING = !ORDERS.length; ORD_ERR = ""; renderOrders();
