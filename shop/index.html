@@ -118,6 +118,10 @@ body.noBar { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
 .note { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45; background: var(--warn-bg); color: var(--warn-ink); }
 .note.err { background: var(--err-bg); color: var(--err); }
 .note a { font-weight: 700; }
+.myorder { margin-top: 12px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--ok-bg); color: var(--ok-ink); display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.35; }
+.myorder span { flex: 1; min-width: 0; }
+.myorder button { flex: none; min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; font-weight: 700; font-size: 13.5px; background: var(--ok); color: #fff; }
+.myorder button.x { background: transparent; color: var(--ok-ink); padding: 0 8px; font-size: 20px; line-height: 1; }
 
 /* chips */
 .chips { display: flex; gap: 6px; padding: 8px 0 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; }
@@ -272,7 +276,7 @@ body.noBar .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 #ptr.busy svg { animation: ptrspin .8s linear infinite; }
 @keyframes ptrspin { to { transform: rotate(360deg); } }
 /* checkout */
-#s-checkout .back { width: 40px; height: 40px; border-radius: 12px; }
+#s-checkout .back, #s-order .back { width: 40px; height: 40px; border-radius: 12px; }
 #s-checkout .pagehead h1 { font-family: var(--sans); font-weight: 700; font-size: 20px; }
 #s-checkout .lines { border: 0; border-radius: 16px; box-shadow: var(--card-sh); padding: 2px 14px; margin-top: 10px; }
 #s-checkout .line { padding: 8px 0; font-size: 13.5px; }
@@ -400,6 +404,7 @@ body.isAdmin::before { content: ""; position: fixed; left: 0; right: 0; top: 0; 
     </div>
   </div>
   <div class="step">Step 1 of 3 · Choose your items</div>
+  <div id="myOrder"></div>
   <div id="shopNote"></div>
   <div class="search" id="searchBox" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -577,10 +582,20 @@ function go(name, push) {
   $("#adminSwitch").textContent = name === "photos" ? "View shop" : "Item photos";
   if (push) { const h = name === "shop" ? "" : "#" + name; if (location.hash !== h && (h || location.hash)) history.pushState(null, "", location.pathname + location.search + h); }
   window.scrollTo(0, 0);
-  if (name === "shop") renderBar();
+  if (name === "shop") { renderBar(); renderMyOrder(); }
   if (name === "checkout") { renderCheckout(); warmUp(); }
   if (name === "order") { renderOrder(); if (ORDER && ORDER.pay === "MoMo" && !ORDER.txn) warmUp(); }
   if (name === "photos") renderPhotos();
+}
+/* an order that is still open on this phone: a bar on the shop to get back to it (the number to pay is never lost) */
+function renderMyOrder() {
+  const el = $("#myOrder"); if (!el) return;
+  const o = ORDER;
+  if (!o) { el.innerHTML = ""; return; }
+  const wait = o.pay === "MoMo" && !o.txn;
+  el.innerHTML = '<div class="myorder"><span>' + (wait ? "Order <b>" + esc(o.order) + "</b> is waiting for your MoMo payment" : "Your order <b>" + esc(o.order) + "</b>") + '</span><button type="button" id="viewOrder">View</button><button type="button" class="x" id="hideOrder" aria-label="Hide this order">\u00d7</button></div>';
+  $("#viewOrder").onclick = () => go("order", true);
+  $("#hideOrder").onclick = () => { store.del("ge_order"); ORDER = null; renderMyOrder(); };
 }
 function route() {
   const h = location.hash.replace("#", "");
@@ -739,14 +754,17 @@ function fetchPhotos() {
 async function pumpPhotos() {
   if (photoBusy || !photoQueue.length) return;
   photoBusy = true;
-  while (photoQueue.length) {
-    const batch = photoQueue.splice(0, 8);
-    let r; try { r = await api("shopPhotos", {skus: batch}); } catch (e) { r = null; }
-    if (r && r.ok) batch.forEach(s => {
-      const it = itemById(s), url = r.data && r.data[s];
-      if (it && url) { PHOTOS[s] = url; PHOTOS[s + "@v"] = it.photo; savePhotoLocal(it, url); paintPhoto(it); }
-    });
-  }
+  const worker = async () => {                                   // three at a time: each trip to Google costs about 2 seconds
+    while (photoQueue.length) {
+      const batch = photoQueue.splice(0, 8);
+      let r; try { r = await api("shopPhotos", {skus: batch}); } catch (e) { r = null; }
+      if (r && r.ok) batch.forEach(s => {
+        const it = itemById(s), url = r.data && r.data[s];
+        if (it && url) { PHOTOS[s] = url; PHOTOS[s + "@v"] = it.photo; savePhotoLocal(it, url); paintPhoto(it); }
+      });
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
   photoBusy = false;
 }
 function paintPhoto(it) {
@@ -847,7 +865,7 @@ function renderOrder() {
   const o = ORDER, el = $("#s-order");
   if (!o) return go("shop");
   const momo = o.pay === "MoMo";
-  let h = '<div class="done"><div class="tick">' + TICK + '</div><h1>Order ' + esc(o.order) + ' received</h1><div class="step">Step 3 of 3 · One last thing: ' + (momo ? "pay" : "confirm") + "</div></div>";
+  let h = '<div class="pagehead"><button type="button" class="back" id="orderBack" aria-label="Back to the shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="done"><div class="tick">' + TICK + '</div><h1>Order ' + esc(o.order) + ' received</h1><div class="step">Step 3 of 3 · One last thing: ' + (momo ? "pay" : "confirm") + "</div></div>";
   if (momo) {
     h += '<div class="panel"><div class="sm">Send this amount on MoMo' + (o.delivery_tbc ? " (items only)" : "") + '</div><div class="big">' + esc(money(o.total)) + '</div>' +
       '<div class="momo"><div><div class="num" id="momoNum">' + esc(phoneShow(o.momo_number)) + '</div>' + (o.momo_name ? '<div class="sm" style="margin-top:2px">' + esc(o.momo_name) + "</div>" : "") + '</div><button type="button" id="copyNum">Copy</button></div>' +
@@ -871,7 +889,9 @@ function renderOrder() {
     h += '<div class="foot"><button type="button" class="btn dark" id="backShop" style="min-height:52px;font-size:16px">Back to the shop</button></div>';
   }
   el.innerHTML = h;
-  const back = $("#backShop"); if (back) back.onclick = () => { store.del("ge_order"); ORDER = null; go("shop", true); };
+  const leave = () => { store.del("ge_order"); ORDER = null; go("shop", true); };
+  const back = $("#backShop"); if (back) back.onclick = leave;
+  const top = $("#orderBack"); if (top) top.onclick = () => go("shop", true);      // keeps the order: the shop shows a "View" bar for it, so a MoMo number is never lost
   const cp = $("#copyNum"); if (cp) cp.onclick = copyMomo;
   const tf = $("#txnForm"); if (tf) tf.onsubmit = sendTxn;
   const again = $("#txnAgain"); if (again) again.onclick = () => { ORDER.txn = ""; store.set("ge_order", JSON.stringify(ORDER)); renderOrder(); };
