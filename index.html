@@ -1084,8 +1084,10 @@ html{background:var(--bg)}
   <div class="dlg-body">
     <div class="full" id="scanCam"><div class="scanbox"><video id="scanVideo" playsinline muted></video><div class="frame"></div></div>
       <div class="hint" id="scanMsg" style="margin-top:8px">Point the camera at the barcode or QR code.</div></div>
-    <div class="full"><label>Or type or scan with a scanner</label><div class="rowflex"><input id="scanType" autocomplete="off" autocapitalize="off" placeholder="Barcode or SKU"><button type="button" class="btn" id="scanOk">OK</button></div></div>
-    <div class="full hidden" id="scanLink"><label>No item has this code yet. Link it to</label><div class="rowflex"><select id="scanPick"></select><button type="button" class="btn primary" id="scanSave">Link</button></div></div>
+    <div class="full" id="scanTypeRow"><label>Or type or scan with a scanner</label><div class="rowflex"><input id="scanType" autocomplete="off" autocapitalize="off" placeholder="Barcode or SKU"><button type="button" class="btn" id="scanOk">OK</button></div></div>
+    <div class="full hidden" id="scanLink"><div class="hint" style="margin:0 0 12px"><b>The scan worked.</b> No item has this code yet.</div>
+      <label>Already in the app? Link the code to it</label><div class="rowflex"><select id="scanPick"></select><button type="button" class="btn primary" id="scanSave">Link</button></div>
+      <label style="margin-top:14px">A brand-new item?</label><button type="button" class="btn" id="scanNew" style="width:100%">Add a new item with this code</button></div>
   </div>
   <div class="dlg-foot"><button type="button" class="btn" id="scanClose" autofocus>Close</button></div>
 </dialog>
@@ -2478,7 +2480,7 @@ function stopScan() {
 function scanMsg(t, bad) { const m = $("#scanMsg"); m.textContent = t; m.style.color = bad ? "var(--out)" : ""; }
 async function openScan(cb, title) {
   SCAN.cb = cb; SCAN.last = "";
-  $("#scanTitle").textContent = title || "Scan a code"; $("#scanType").value = ""; $("#scanLink").classList.add("hidden"); $("#scanCam").classList.remove("hidden");
+  $("#scanTitle").textContent = title || "Scan a code"; $("#scanType").value = ""; $("#scanLink").classList.add("hidden"); $("#scanTypeRow").classList.remove("hidden"); $("#scanCam").classList.remove("hidden");
   scanMsg("Starting the camera…");
   if (!$("#dlgScan").open) $("#dlgScan").showModal();
   if (!matchMedia("(pointer: coarse)").matches) $("#scanType").focus();      // on a phone the keyboard must not pop up over the camera; a desktop with a hand scanner types into the box
@@ -2524,7 +2526,8 @@ $("#dlgScan").addEventListener("cancel", stopScan);
 /* a code that no item has: the admin can link it right here */
 function unknownCode(code, then) {
   if (!isOwner()) { $("#dlgScan").close(); toast("This code is not linked to an item yet. Ask the admin."); return; }
-  $("#scanCam").classList.add("hidden"); $("#scanTitle").textContent = "New code";
+  $("#scanCam").classList.add("hidden"); $("#scanTypeRow").classList.add("hidden"); $("#scanTitle").textContent = "Code not linked yet";
+  $("#scanNew").onclick = () => { $("#dlgScan").close(); if ($("#dlgMove").open) $("#dlgMove").close(); openProduct(null); $("#p_barcode").value = code; };
   $("#scanPick").innerHTML = '<option value="">Choose the item…</option>' + PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} (${esc(p.sku)})</option>`).join("");
   $("#scanLink").classList.remove("hidden"); $("#scanType").value = code;
   $("#scanSave").onclick = async () => {
