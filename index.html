@@ -1132,7 +1132,9 @@ const $ = s => document.querySelector(s);
 const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---- display preferences, remembered on this phone only: hide amounts, dark mode ---- */
-let HIDE = true, THEME = "";                  // amounts always start hidden when the app is opened or refreshed; only dark mode is remembered
+let KEEP = null;                              // set only by a pull-down refresh: the page you were on and the eye, kept for that one reload
+try { const k = JSON.parse(localStorage.getItem("giftedit_keep") || "null"); localStorage.removeItem("giftedit_keep"); if (k && Date.now() - Number(k.at) < 120000) KEEP = k; } catch (e) {}
+let HIDE = KEEP ? KEEP.hide !== false : true, THEME = "";      // amounts start hidden when the app is opened; a pull-down refresh keeps the eye as you left it. Only dark mode is remembered for good
 try { THEME = localStorage.getItem("giftedit_theme") || ""; localStorage.removeItem("giftedit_hide"); } catch (e) {}
 const fmtMoney = n => Number(n || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const money = n => CUR + " " + (HIDE ? "\u2022\u2022\u2022\u2022" : fmtMoney(n));
@@ -1483,8 +1485,18 @@ function showTab(name, localOnly) {            // localOnly: draw from what is a
   if (name === "dashboard" || name === "team") loadDashboard(localOnly);
   if (name === "insights") loadInsights(localOnly);
   if (name === "inventory") renderInventory();
-  if (name === "orders") { if (localOnly && ORD_AT) renderOrders(); else loadOrders(!!ORD_AT); }
+  if (name === "orders") { if (localOnly && (ORD_AT || WAIT_ORD)) renderOrders(); else loadOrders(!!ORD_AT); }
   if (name === "movements" && !localOnly) loadMovements();
+}
+let WAIT_ORD = false;
+function startTab() {                           // the first screen: the dashboard, or the page you were on when you pulled down to refresh
+  const t = KEEP && TITLES[KEEP.t] ? KEEP.t : "dashboard", d = KEEP && validDTab(KEEP.d) ? KEEP.d : DTAB;
+  KEEP = null;
+  if (t === "dashboard") DTAB = d;
+  if (t === "orders" && !ORD_AT) { WAIT_ORD = true; ORD_LOADING = true; }      // the first load is already bringing the orders
+  showTab(t, true);
+  if (t === "dashboard") showDTab(d);
+  if (t === "movements") loadMovements();
 }
 function go(tab, dtab) {
   if (tab === "dashboard") { showDTab(dtab || DTAB); if (CURTAB === "dashboard") { closeDrawer(); return; } }
@@ -2167,6 +2179,22 @@ function rid_(key, sig) {
   if (!RID[key] || RID[key].sig !== sig) RID[key] = {sig, id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12)};
   return RID[key].id;
 }
+/* A sale that looks fine on this phone is shown as recorded straight away. It is kept on the phone (the same safe list used when the internet is down)
+   and sent to Google in the background, with its request id so it can never be written twice. If Google then refuses it, you are told at once. */
+function instantSale(body) {
+  const p = PRODUCTS.find(x => x.sku === body.sku), q = Number(body.qty), pr = Number(body.unit_price);
+  if (!p || !(q > 0) || q !== Math.round(q) || q > p.stock || (isOwner() && (body.unit_price === "" || !(pr >= 0)))) return false;      // anything doubtful goes the slow way, so the exact message shows
+  if (!queueSale(body)) return false;
+  delete RID.move;
+  $("#dlgMove").close(); toast("Sale recorded", true, p.stock + " now in stock"); rerender();
+  sendWaiting(true);
+  return true;
+}
+async function sendWaiting(instant) {
+  const r = await flushQueue(false, true);
+  if (r === "offline") { if (instant) toast("Saved on this phone. It will be sent when the internet is back."); return; }
+  if (r === "signin") { try { await refresh(); } catch (e) {} flushQueue(false, true); }      // the sign-in or PIN box opens by itself, then the sale goes
+}
 let SAVING_MOVE = false;                                   // one Record tap at a time: a second tap is ignored until the first finishes
 $("#formMove").onsubmit = async e => {
   e.preventDefault();
@@ -2178,6 +2206,7 @@ $("#formMove").onsubmit = async e => {
     qty: $("#m_qty").value, unit_price: (isOwner() || $("input[name=mtype]:checked").value === "OUT") ? $("#m_price").value : "", note: $("#m_note").value, by: WHO};
   if (body.type === "OUT") { body.payment = document.querySelector("input[name=mpay]:checked").value; try { localStorage.setItem("giftedit_pay", body.payment); } catch (e) {} }
   body.rid = rid_("move", JSON.stringify(body));
+  if (body.type === "OUT" && instantSale(body)) { btn.disabled = false; btn.textContent = label; setTimeout(() => { SAVING_MOVE = false; }, 800); return; }      // a plain sale shows as done at once and is sent in the background (taps in the next moment are ignored)
   try {
     const r = await api("/api/movements", {method: "POST", body: JSON.stringify(body)});
     delete RID.move;
@@ -2313,7 +2342,7 @@ function setOrdBadge(n) {
 /* the first load also brings the orders (the customers' names and phones are NOT kept in the saved copy on the phone) */
 function takeOrders(d) {
   if (!d.ord || ORD_AT) return;
-  ORDERS = d.ord.orders || []; ORD_AT = Date.now(); setOrdBadge(d.ord.new_count);
+  ORDERS = d.ord.orders || []; ORD_AT = Date.now(); setOrdBadge(d.ord.new_count); WAIT_ORD = false; ORD_LOADING = false;
   if (CURTAB === "orders") renderOrders();
 }
 async function loadOrders(quiet) {
@@ -2441,9 +2470,9 @@ function queueSale(body) {
   if (p) { p.stock -= Number(body.qty); p.status = p.stock <= 0 ? "out" : p.stock <= p.reorder_level ? "low" : "ok"; }
   renderPending(); return true;
 }
-async function flushQueue(manual) {
-  if (FLUSHING || !QUEUE.length || !STARTED || !(PIN || SESSION)) return;
-  FLUSHING = true; let sent = 0, stop = "";
+async function flushQueue(manual, silent) {
+  if (FLUSHING || !QUEUE.length || !STARTED || !(PIN || SESSION)) return "";
+  FLUSHING = true; let sent = 0, stop = "", bad = null;
   try {
     while (QUEUE.length) {
       const q = QUEUE[0]; let r;
@@ -2451,13 +2480,17 @@ async function flushQueue(manual) {
       catch (e) { stop = "offline"; break; }                                   // still no internet: try again later, nothing lost
       if (r && r.ok) { QUEUE.shift(); saveQueue(); sent++; }
       else if (r && ["SESSION", "AUTH", "LOCKED", "HOURS"].includes(r.code)) { stop = "signin"; break; }   // needs a sign-in first: keep it, ask nothing in the background
-      else { QUEUE.shift(); QFAIL.push(Object.assign({}, q, {error: (r && r.error) || "It could not be saved."})); saveQueue(); }
+      else { QUEUE.shift(); bad = Object.assign({}, q, {error: (r && r.error) || "It could not be saved."}); QFAIL.push(bad); saveQueue(); }
     }
   } finally { FLUSHING = false; renderPending(); }
-  if (sent) { toast(sent + (sent === 1 ? " waiting sale was sent" : " waiting sales were sent"), true); refresh(); }
+  if (bad) toast("This sale was NOT saved: " + bad.error + " (" + bad.name + "). Tap the red button at the top.");
+  else if (sent && !silent) toast(sent + (sent === 1 ? " waiting sale was sent" : " waiting sales were sent"), true);
+  if (sent || bad) refresh();
+  if (QUEUE.length && !stop) setTimeout(() => flushQueue(false, silent), 0);      // another sale was added while this one was being sent
   if (manual && stop === "offline") toast("Still no internet. Your sales are safe on this phone.");
   if (manual && stop === "signin") toast("Please sign in again to send your waiting sales.");
   if (QFAIL.length && !sent) { /* the badge turns red */ }
+  return stop || "ok";
 }
 function openQueue() {
   const when = t => new Date(t).toLocaleString(undefined, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
@@ -2619,6 +2652,7 @@ async function refreshApp() {
   if (b) b.classList.add("spin"); if (ptr) { ptr.classList.add("busy"); ptr.style.opacity = 1; ptr.querySelector("span").textContent = "Refreshing…"; }
   try {
     await fetch(location.pathname + location.search, {cache: "reload"});      // replaces the saved copy of this page with the newest one (fails when there is no internet)
+    try { localStorage.setItem("giftedit_keep", JSON.stringify({t: CURTAB, d: DTAB, hide: HIDE, at: Date.now()})); } catch (e) {}   // come back to this same page, with the eye as it is now
     location.reload();                                                         // sign-in, PIN, name and sales waiting on this phone are kept: they live in the phone's storage
   } catch (e) {
     REFRESHING = false;
@@ -2655,18 +2689,18 @@ async function refreshApp() {
 (async () => {
   const saved = (SESSION || PIN) ? readCache() : null;       // last dashboard seen on this phone, for an instant first screen
   if (saved) {
-    applyBoot(saved); CFG.now = ""; BOOT_AT = 0; STARTED = true; showWho(); showTab("dashboard", true);      // (the saved copy's clock is old: staff cancel buttons wait for the fresh one)
+    applyBoot(saved); CFG.now = ""; BOOT_AT = 0; STARTED = true; showWho(); startTab();      // (the saved copy's clock is old: staff cancel buttons wait for the fresh one)
   }
   try {
     await loadBoot();
   } catch (e) {
-    if (saved) { toast("No connection: showing the last saved copy"); return; }
+    if (saved) { toast("No connection: showing the last saved copy"); if (WAIT_ORD) { WAIT_ORD = false; ORD_LOADING = false; ORD_ERR = e.message; renderOrders(); } return; }
     document.querySelector("main").innerHTML = `<div class="panel empty">${esc(e.message)}</div>`;
     return;
   }
   STARTED = true;
   showWho();
-  if (saved) rerender(); else showTab("dashboard", true);
+  if (saved) rerender(); else startTab();
   if (!WHO) askName();
   flushQueue();
 })();
