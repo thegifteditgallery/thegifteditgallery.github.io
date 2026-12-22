@@ -1122,6 +1122,29 @@ $("#coClear").onclick = clearBag;
 $("#q").addEventListener("input", e => { QUERY = e.target.value; applyFilter(FILTER); });
 $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
 function clearSearch() { QUERY = ""; $("#q").value = ""; applyFilter(FILTER); }
+(function () {            // scrolling the page or the results closes the keyboard, so nothing stays hidden behind it
+  let y0 = null;
+  document.addEventListener("touchstart", e => { y0 = e.touches && e.touches[0] ? e.touches[0].clientY : null; }, {passive: true});
+  document.addEventListener("touchmove", e => {
+    const a = document.activeElement;
+    if (y0 === null || !a || a.type !== "search" || !e.touches || !e.touches[0]) return;
+    if (Math.abs(e.touches[0].clientY - y0) > 12) { a.blur(); y0 = null; }
+  }, {passive: true});
+})();
+// phone keyboard: whichever box you tap is brought into the space above the keyboard
+(function () {
+  const vv = window.visualViewport; if (!vv) return;
+  let tm = 0;
+  const reveal = () => {
+    const el = document.activeElement;
+    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || /^(checkbox|radio|file|button|submit|range|color|hidden)$/.test(el.type)) return;
+    if (window.innerHeight - vv.height - vv.offsetTop < 80) return;                 // no keyboard up
+    const r = el.getBoundingClientRect();
+    if (r.bottom > vv.offsetTop + vv.height - 16 || r.top < vv.offsetTop + 8) { try { el.scrollIntoView({block: "center", behavior: "smooth"}); } catch (e) {} }
+  };
+  const soon = () => { clearTimeout(tm); tm = setTimeout(reveal, 280); };
+  document.addEventListener("focusin", soon); vv.addEventListener("resize", soon);
+})();
 $("#qClear").onclick = () => { clearSearch(); $("#q").focus(); };
 $("#noMatchClear").onclick = clearSearch;
 $("#bagTop").onclick = () => { if (bagCount() > 0) go("checkout", true); else showToast("Your bag is empty. Tap Add on an item."); };
