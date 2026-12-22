@@ -2051,6 +2051,16 @@ function invCards(rows) {
     </div>`).join("")}</div>`;
 }
 let QRAF = 0;
+// phone keyboard: the Search key and scrolling both close it, so the results are never hidden behind it
+$("#q").setAttribute("enterkeyhint", "search");
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#q").blur(); } });
+(function () {
+  let y0 = null;
+  const arm = e => { y0 = e.touches && e.touches[0] ? e.touches[0].clientY : null; };
+  const move = (e, input) => { if (y0 === null || document.activeElement !== input || !e.touches || !e.touches[0]) return; if (Math.abs(e.touches[0].clientY - y0) > 12) { input.blur(); y0 = null; } };
+  document.addEventListener("touchstart", arm, {passive: true});
+  document.addEventListener("touchmove", e => { move(e, $("#q")); move(e, $("#m_find")); }, {passive: true});
+})();
 $("#q").oninput = () => { cancelAnimationFrame(QRAF); QRAF = requestAnimationFrame(() => setTimeout(renderInventory, 60)); };      // wait for a pause in typing
 $("#statusFilter").onchange = renderInventory;
 
@@ -2210,7 +2220,23 @@ function findMoveItems() {
     : `<div class="mres none">No item matches “${esc($("#m_find").value.trim())}”</div>`;
   box.classList.remove("hidden"); return shown;
 }
-$("#m_find").oninput = () => { $("#m_sku").value = ""; $("#m_info").textContent = ""; $("#m_price").value = ""; findMoveItems(); };
+// Sell sheet on a phone: keep the sheet and its results in the space above the keyboard
+function fitMoveSheet() {
+  const vv = window.visualViewport, dlg = $("#dlgMove"), box = $("#m_results");
+  if (!vv || !dlg.open) return;
+  const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  if (kb > 80 && window.innerWidth <= 640) { dlg.style.marginBottom = kb + "px"; dlg.style.maxHeight = Math.max(200, vv.height - 8) + "px"; }
+  else { dlg.style.marginBottom = ""; dlg.style.maxHeight = ""; }
+  box.style.maxHeight = "";
+  if (kb > 80 && !box.classList.contains("hidden")) {
+    const room = dlg.getBoundingClientRect().bottom - box.getBoundingClientRect().top - 12;
+    box.style.maxHeight = Math.max(96, Math.min(216, room)) + "px";
+    box.scrollIntoView({block: "nearest"});
+  }
+}
+if (window.visualViewport) { visualViewport.addEventListener("resize", fitMoveSheet); visualViewport.addEventListener("scroll", fitMoveSheet); }
+$("#dlgMove").addEventListener("close", () => { $("#dlgMove").style.marginBottom = ""; $("#dlgMove").style.maxHeight = ""; $("#m_results").style.maxHeight = ""; });
+$("#m_find").oninput = () => { $("#m_sku").value = ""; $("#m_info").textContent = ""; $("#m_price").value = ""; findMoveItems(); fitMoveSheet(); };
 $("#m_find").onfocus = () => { const el = $("#m_find"); if ($("#m_sku").value) setTimeout(() => { try { el.select(); } catch (e) {} }, 0); };
 $("#m_find").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const f = findMoveItems(); if (f.length) setMoveItem(f[0].sku, true); } };
 $("#m_find").onblur = () => setTimeout(() => { const p = PRODUCTS.find(x => x.sku === $("#m_sku").value); if (p) $("#m_find").value = moveItemText(p); }, 150);
