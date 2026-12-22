@@ -274,7 +274,7 @@ body.noBar .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .card .stepper { min-height: 32px; border: 0; border-radius: 10px; background: var(--ok-bg); }
 .card .stepper button { color: var(--ok-ink); font-size: 18px; }
 .card .stepper b { color: var(--ok-ink); font-size: 13px; }
-.card .stepper .qin { width: 34px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; text-align: center; font: 600 13px var(--num); color: var(--ok-ink); -moz-appearance: textfield; }
+.card .stepper .qin { width: 34px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; text-align: center; font: 600 16px var(--num); color: var(--ok-ink); -moz-appearance: textfield; }
 .card .stepper .qin:focus { outline: 0; background: var(--card); box-shadow: 0 0 0 2px var(--ok-ink); }
 .chip { border: 0; background: var(--card); box-shadow: var(--card-sh); }
 .chip[aria-pressed="true"] { box-shadow: none; }
@@ -301,7 +301,7 @@ body.noBar .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 #s-checkout .line .stepper button { position: relative; width: 24px; height: 28px; font-size: 15px; color: var(--ok-ink); }
 #s-checkout .line .stepper button::after { content: ""; position: absolute; inset: -8px -2px; }   /* the tap area stays bigger than the drawing */
 #s-checkout .line .stepper b { font-size: 13px; color: var(--ok-ink); }
-#s-checkout .line .stepper .qin { width: 26px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; text-align: center; font: 600 13px var(--num); color: var(--ok-ink); -moz-appearance: textfield; }
+#s-checkout .line .stepper .qin { width: 26px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; text-align: center; font: 600 16px var(--num); color: var(--ok-ink); -moz-appearance: textfield; }
 #s-checkout .line .stepper .qin:focus { outline: 0; background: var(--card); box-shadow: 0 0 0 2px var(--ok-ink); }
 #s-checkout .line .amt { flex: none; min-width: 64px; text-align: right; }
 #s-checkout h2.q { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
@@ -664,8 +664,11 @@ async function loadShop(first) {
   store.set("ge_items", JSON.stringify(r.data));
   applyData(r.data);
 }
+// Capitalise Each Word for the groups too ("Hair Product"), whatever the sheet holds
+const tcw = t => String(t == null ? "" : t).replace(/(^|[\s\-\/(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 function applyData(d) {
   const firstTime = !DATA;
+  if (d && Array.isArray(d.items)) d.items.forEach(i => { if (i && typeof i.category === "string") i.category = tcw(i.category); });
   DATA = d;
   $("#brand").innerHTML = esc(d.business || "The Gift Edit Gallery");
   document.title = (d.business || "The Gift Edit Gallery") + " Online Shop";
