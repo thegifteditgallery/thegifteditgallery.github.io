@@ -668,7 +668,7 @@ async function loadShop(first) {
 const tcw = t => String(t == null ? "" : t).replace(/(^|[\s\-\/(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 function applyData(d) {
   const firstTime = !DATA;
-  if (d && Array.isArray(d.items)) d.items.forEach(i => { if (i && typeof i.category === "string") i.category = tcw(i.category); });
+  if (d && Array.isArray(d.items)) d.items.forEach(i => { if (i && typeof i.category === "string") i.category = tcw(i.category).replace(/(\S\s)De\b/g, "$1de"); });
   DATA = d;
   $("#brand").innerHTML = esc(d.business || "The Gift Edit Gallery");
   document.title = (d.business || "The Gift Edit Gallery") + " Online Shop";
