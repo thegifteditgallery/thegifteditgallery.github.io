@@ -893,6 +893,13 @@ html{background:var(--bg)}
 .dtabs-m button{border-radius:99px !important;min-height:36px !important}
 .dtabs-m button.active{box-shadow:0 2px 8px -2px rgba(43,35,32,.45) !important}
 :root[data-theme="dark"] .dtabs-m{background:#1b1512 !important}
+/* staff dashboard: same row as the admin (Today pill, eye, gold date pill) */
+#tab-dashboard .staffbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.stitle{display:contents}
+.stitle b{order:1;flex:1 1 calc(100% - 60px);display:flex;align-items:center;min-height:42px;padding:0 16px 0 40px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);background:var(--input) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a6a2f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='16' rx='3'/><path d='M3 10h18M8 3v4M16 3v4'/></svg>") no-repeat 15px center/16px;font-family:inherit;font-size:14px;font-weight:400;line-height:1}
+.staffbar .eyebtn{order:2}
+#todayLabel{order:3;flex:0 0 auto;display:inline-flex;align-self:flex-start;width:fit-content;padding:3px 12px;border-radius:99px;background:var(--gold-soft);color:var(--gold-d);font-size:11.5px;font-weight:600}
+:root[data-theme="dark"] #todayLabel{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -994,7 +1001,7 @@ html{background:var(--bg)}
     </div>
     <!-- STAFF: today's sales only -->
     <div id="todayPanel">
-      <div class="dbar staffbar"><div class="stitle"><b>Today's sales</b><span class="subtle" id="todayLabel"></span></div><button class="eyebtn" type="button" aria-pressed="false" aria-label="Hide amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span class="t">Hide amounts</span></button></div>
+      <div class="dbar staffbar"><div class="stitle"><b>Today</b><span class="subtle" id="todayLabel"></span></div><button class="eyebtn" type="button" aria-pressed="false" aria-label="Hide amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span class="t">Hide amounts</span></button></div>
       <div class="dview" id="sv-overview">
         <div class="cards six" id="staffCards"></div>
         <div class="panel"><h2>Latest sales <a href="#" class="more" data-goto="sales">All sales ›</a></h2><div id="todayShort"></div></div>
@@ -1984,7 +1991,7 @@ function renderDashboard() {
     const myUnits = myList.reduce((t, m) => t + m.qty, 0), myAmt = myList.reduce((t, m) => t + m.qty * m.unit_price, 0);
     const best = {}; sales.forEach(m => best[m.name] = (best[m.name] || 0) + m.qty);
     const top = Object.keys(best).sort((a, b) => best[b] - best[a])[0];
-    $("#todayLabel").textContent = dayLabel() + " · whole shop";
+    $("#todayLabel").textContent = "Today · " + new Date().toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric", year: "numeric"});
     $("#staffCards").innerHTML = `
     <div class="card"><div class="label">Total sales today</div><div class="value">${money(s.revenue_today)}</div><div class="sub">whole shop</div></div>
     <div class="card"><div class="label">Items sold</div><div class="value">${int(s.sold_units_today)}</div><div class="sub">whole shop</div></div>
