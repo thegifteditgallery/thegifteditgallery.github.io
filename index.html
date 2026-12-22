@@ -247,6 +247,9 @@ try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m
   .pc-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13.5px;margin:8px 0 10px}
   .pcard .batch{margin:6px 0 14px}
   .pc-actions{display:flex;gap:8px}
+  body.kbsearch .pcard{padding:8px 12px;margin-bottom:6px}
+  body.kbsearch .pcard .sku,body.kbsearch .pcard .pc-actions,body.kbsearch .pcard .batch{display:none}
+  body.kbsearch .pcard .pc-meta{margin:2px 0 0}
   .pc-actions .btn{flex:1;padding:7px 6px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
   .pc-actions .btn .ic{width:1em;height:1em}
   .btn.in{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ok);font-weight:600}
@@ -1993,10 +1996,14 @@ let INV_SHOW = INV_BATCH, INV_KEY = "";
 const SMALL = window.matchMedia ? matchMedia("(max-width:720px)") : {matches: false};
 if (SMALL.addEventListener) SMALL.addEventListener("change", () => { if (activeTab() === "inventory") renderInventory(); });
 function moreInventory() { INV_SHOW += INV_BATCH; renderInventory(); }
+// Search: every word you type must be found somewhere in the item (name, brand, code, category, size, supplier ...), in any order
+const searchHay = p => [p.name, p.brand, p.sku, p.category, p.supplier, p.barcode, p.audience, p.size_ml ? p.size_ml + "ml " + p.size_ml + " ml" : ""].map(x => String(x || "").toLowerCase()).join(" ");
+const searchWords = q => String(q || "").toLowerCase().split(/\s+/).filter(Boolean);
+const searchRank = (p, w) => { const n = String(p.name || "").toLowerCase(); return w.length && n.startsWith(w[0]) ? 0 : w.length && n.includes(w[0]) ? 1 : 2; };   // names that start with what you typed come first
 function filteredInventory() {
-  const q = $("#q").value.trim().toLowerCase(), f = $("#statusFilter").value;
-  return PRODUCTS.filter(p => (!f || (f === "attn" ? p.status !== "ok" : p.status === f)) &&
-    (!q || (p._s || (p._s = [p.name, p.brand, p.sku, p.category, p.supplier, p.barcode].map(x => String(x || "").toLowerCase()).join("\u0001"))).includes(q)));
+  const w = searchWords($("#q").value), f = $("#statusFilter").value;
+  const rows = PRODUCTS.filter(p => (!f || (f === "attn" ? p.status !== "ok" : p.status === f)) && (!w.length || w.every(x => searchHay(p).includes(x))));
+  return w.length ? rows.map((p, i) => [searchRank(p, w), i, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]) : rows;
 }
 function renderInventory() {
   renderStockCards();
@@ -2076,6 +2083,9 @@ $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDef
   };
   const soon = () => { clearTimeout(tm); tm = setTimeout(reveal, 280); };
   document.addEventListener("focusin", soon); vv.addEventListener("resize", soon);
+  // while you type in the Inventory search with the keyboard up, the item cards shrink so more of them show above the keyboard
+  const mark = () => document.body.classList.toggle("kbsearch", window.innerHeight - vv.height - vv.offsetTop > 80 && !!document.activeElement && document.activeElement.id === "q");
+  document.addEventListener("focusin", () => setTimeout(mark, 0)); document.addEventListener("focusout", () => setTimeout(mark, 0)); vv.addEventListener("resize", mark);
 })();
 $("#q").oninput = () => { cancelAnimationFrame(QRAF); QRAF = requestAnimationFrame(() => setTimeout(renderInventory, 60)); };      // wait for a pause in typing
 $("#statusFilter").onchange = renderInventory;
@@ -2229,8 +2239,8 @@ function setMoveItem(sku, goQty) {
 function findMoveItems() {
   const q = $("#m_find").value.trim().toLowerCase(), box = $("#m_results");
   if (!q) { box.classList.add("hidden"); box.innerHTML = ""; return []; }
-  const rows = PRODUCTS.filter(p => (p._s || (p._s = [p.name, p.brand, p.sku, p.category, p.supplier, p.barcode].map(x => String(x || "").toLowerCase()).join("\u0001"))).includes(q));
-  const starts = p => String(p.name || "").toLowerCase().startsWith(q) ? 0 : 1;
+  const w = searchWords(q), rows = PRODUCTS.filter(p => w.every(x => searchHay(p).includes(x)));
+  const starts = p => searchRank(p, w);
   rows.sort((a, b) => starts(a) - starts(b)); const shown = rows.slice(0, 20);
   box.innerHTML = shown.length ? shown.map(p => `<button type="button" class="mres" role="option" data-sku="${esc(p.sku)}"><span><b>${esc(p.name)}</b>${p.brand ? ` <small>${esc(p.brand)}</small>` : ""}</span><small>${int(p.stock)} left</small></button>`).join("") + (rows.length > shown.length ? `<div class="mres none">Keep typing to narrow it down (${int(rows.length)} match)</div>` : "")
     : `<div class="mres none">No item matches “${esc($("#m_find").value.trim())}”</div>`;
