@@ -857,6 +857,11 @@ html{background:var(--bg)}
 .eyebtn.eyebtn[aria-pressed=true]{color:var(--gold-d) !important}
 :root[data-theme="dark"] .eyebtn.eyebtn[aria-pressed=true]{color:var(--gold) !important}
 .eyebtn .ic{width:22px !important;height:22px !important}
+#tab-dashboard .panel h2.psh{display:flex;align-items:center;gap:6px}
+.psort{margin-left:auto;display:inline-flex;padding:1.5px;border-radius:99px;background:var(--foot);box-shadow:inset 0 0 0 1px var(--line)}
+.psort button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:9.5px !important;font-weight:500;padding:2.5px 8px !important;line-height:1.3;border-radius:99px;cursor:pointer;min-height:0 !important}
+.psort button[aria-pressed=true]{background:var(--dark);color:#f3e6c8}
+:root[data-theme="dark"] .psort button[aria-pressed=true]{background:var(--gold);color:#1b1512}
 .mh-ic{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold-soft);color:var(--gold-d)}
 .mh-ic .ic{width:12px;height:12px}
 .t-IN .mh-ic{background:var(--ok-bg);color:var(--ok)} .t-ADJUST .mh-ic{background:var(--low-bg);color:var(--low)} .t-VOID .mh-ic{background:var(--out-bg);color:var(--out)}
@@ -1053,7 +1058,7 @@ html{background:var(--bg)}
 
       <div class="dview hidden" id="dv-sales">
         <div class="grid21">
-          <div class="panel"><h2>Sales in this period <span class="subtle" id="salesCount"></span></h2><div id="periodSales"></div></div>
+          <div class="panel"><h2 class="psh">Sales in this period <span class="subtle" id="salesCount"></span><span class="psort" id="psSort" role="group" aria-label="Order the sales"><button type="button" data-ps="high" aria-pressed="true">Highest</button><button type="button" data-ps="late" aria-pressed="false">Latest</button></span></h2><div id="periodSales"></div></div>
           <div class="panel"><h2>Top sellers</h2><div id="topFull"></div></div>
         </div>
       </div>
@@ -1878,6 +1883,18 @@ function costNote(m) {
   if (!isOwner() || !m.parts || !m.parts.length) return "";
   return "Cost: " + m.parts.map(x => nItems(x[0]) + " at " + money(x[1])).join(" + ") + (m.parts.length > 1 ? " = " + money(m.cost) : "");
 }
+/* "Sales in this period": highest amount first (quantity x price), or the latest first. The report brings the latest 100 sales, so Highest ranks those. */
+let PS_MODE = "high";
+function renderPeriodSales(r) {
+  r = r || REPORT; if (!r) return;
+  const amt = m => m.qty * m.unit_price, all = r.sales || [];
+  const list = PS_MODE === "high" ? all.slice().sort((a, b) => amt(b) - amt(a) || String(b.date).localeCompare(String(a.date))) : all;
+  const cut = r.sales_total > all.length;
+  $("#periodSales").innerHTML = salesRows(list, "No sales in this period.")
+    + (cut ? `<div class="subtle" style="text-align:center;padding:8px">Showing the ${PS_MODE === "high" ? "highest of the " : ""}latest ${int(all.length)} of ${int(r.sales_total)} sales.</div>` : "");
+  document.querySelectorAll("#psSort button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ps === PS_MODE ? "true" : "false"));
+}
+document.addEventListener("click", e => { const b = e.target.closest("#psSort button"); if (!b) return; PS_MODE = b.dataset.ps; renderPeriodSales(); });
 /* one sale line: phone = compact row, desktop = table */
 function salesRows(list, empty, compact) {
   if (!list.length) return `<div class="empty" style="padding:18px 8px">${empty}</div>`;
@@ -1958,8 +1975,7 @@ function renderPerf() {
   $("#ovSales").innerHTML = salesRows(r.sales.slice(0, 5), "No sales in this period.", true);
   $("#top").innerHTML = topList(r.top.slice(0, 5), "No sales in this period.");
   $("#topFull").innerHTML = topList(r.top, "No sales in this period.");
-  $("#periodSales").innerHTML = salesRows(r.sales, "No sales in this period.")
-    + (r.sales_total > r.sales.length ? `<div class="subtle" style="text-align:center;padding:8px">Showing the latest ${int(r.sales.length)} of ${int(r.sales_total)} sales.</div>` : "");
+  renderPeriodSales(r);
   $("#salesCount").textContent = r.sales_total ? "· " + int(r.sales_total) : "";
   $("#byPerfume").innerHTML = byPerfumeHtml(r.by_profit || r.top, r.by_profit_total);
   renderCosts(r); renderPayments(r);
