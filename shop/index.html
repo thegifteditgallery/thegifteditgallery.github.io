@@ -9,10 +9,10 @@
 <meta name="theme-color" content="#181311" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <script>
-/* apply the saved light/dark choice before the first paint, so the page never flashes. It opens light until someone switches it to dark. */
+/* apply the colour mode before the first paint, so the page never flashes: the saved choice if the switch was ever tapped, otherwise whatever the phone is set to. */
 (function () {
   var t = "light";
-  try { if (localStorage.getItem("giftedit_theme") === "dark") t = "dark"; } catch (e) {}
+  try { var v = localStorage.getItem("giftedit_theme"); if (v === "dark" || (v !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)) t = "dark"; } catch (e) {}
   document.documentElement.dataset.theme = t;
   try {
     var m = document.querySelectorAll('meta[name="theme-color"]');
@@ -495,6 +495,9 @@ $("#btnTheme").addEventListener("click", () => {
   store.set("giftedit_theme", t);
   applyTheme(t);
 });
+{ const SYSDARK = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  const onSys = () => { const v = store.get("giftedit_theme"); if (v !== "light" && v !== "dark") applyTheme(SYSDARK.matches ? "dark" : "light"); };      // not chosen yet: follow the phone live
+  if (SYSDARK) { if (SYSDARK.addEventListener) SYSDARK.addEventListener("change", onSys); else if (SYSDARK.addListener) SYSDARK.addListener(onSys); } }
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const WA_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.6z"/></svg>';
 const BOTTLE = '<svg viewBox="0 0 56 92" aria-hidden="true"><rect x="19" y="2" width="18" height="14" rx="3" fill="#2b2320"/><rect x="23" y="14" width="10" height="8" fill="#b08d57"/><rect x="6" y="22" width="44" height="66" rx="10" fill="#fffdf9" stroke="#2b2320" stroke-width="2"/><rect x="14" y="44" width="28" height="22" rx="3" style="fill:var(--lab)" opacity=".85"/></svg>';
