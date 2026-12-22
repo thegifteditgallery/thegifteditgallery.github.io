@@ -822,6 +822,26 @@ html{background:var(--bg)}
   #dlgNotes .dlg-foot{justify-content:space-between}
   #dlgNotes .dlg-foot .btn,#dlgNotes .dlg-foot .btn.primary{flex:none !important;white-space:nowrap}
   #dlgNotes .dlg-foot .btn.primary{padding:0 30px}
+
+/* team tab: compact member rows with avatar, last seen and small chips */
+.tm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tm-head h2{font-size:15px !important}
+.tm-head .subtle{font-size:11.5px}
+.tm-count{flex:none;font-size:10.5px;font-weight:650;padding:3px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold-d)}
+:root[data-theme="dark"] .tm-count{color:var(--gold)}
+.tm-count:empty{display:none}
+.tm-list{display:flex;flex-direction:column}
+.tm-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--rowline)}
+.tm-row:last-child{border-bottom:0}
+.tm-av{position:relative;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px var(--num,inherit);background:hsl(var(--h) 48% 88%);color:hsl(var(--h) 50% 26%)}
+:root[data-theme="dark"] .tm-av{background:hsl(var(--h) 28% 22%);color:hsl(var(--h) 60% 80%)}
+.tm-on{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 2px var(--card),0 0 0 4px rgba(47,191,113,.22)}
+.tm-b .subtle.tm-onl{color:var(--ok);font-weight:600}
+.tm-b{min-width:0} .tm-b .name{font-size:13px;font-weight:650;line-height:1.25} .tm-b .subtle{font-size:11px;margin-top:1px;line-height:1.3}
+.tm-chips{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.tm-chip{font-size:10px;font-weight:600;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted);white-space:nowrap;line-height:1.5}
+.tm-chip.alt{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 90%,transparent)}
+@media (min-width:721px){.tm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:22px}}
 </style>
 </head>
 <body>
@@ -1023,7 +1043,7 @@ html{background:var(--bg)}
 
   <!-- TEAM (owner) -->
   <section id="tab-team" class="hidden">
-    <div class="panel"><h2 style="margin:0 0 8px;font-size:16px">Team · who has opened the app</h2><div id="team"></div></div>
+    <div class="panel"><div class="tm-head"><div><h2 style="margin:0;font-size:16px">Team</h2><div class="subtle">Who has opened the app</div></div><span class="tm-count" id="teamCount"></span></div><div id="team"></div></div>
   </section>
 
   <!-- MOVEMENTS -->
@@ -1894,7 +1914,18 @@ function renderDashboard() {
     renderStockCards();
     const more = s.attention.length > 4 ? `<div class="subtle" style="text-align:center;padding:8px 0 0"><a href="#" class="more" data-goto="stock">+${s.attention.length - 4} more ›</a></div>` : "";
     $("#attention").innerHTML = attentionHtml(s.attention.slice(0, 4), more);
-    $("#team").innerHTML = TEAM.length ? `<table>${TEAM.map(t => `<tr><td><div class="name">${esc(t.name)}</div><div class="subtle">Last seen ${esc(t.last_seen)} · joined ${esc(t.first_seen)} · opened ${int(t.opens)}×</div></td></tr>`).join("")}</table>`
+    $("#teamCount").textContent = TEAM.length ? TEAM.length + (TEAM.length === 1 ? " person" : " people") : "";
+    const todayD = (() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
+    const isOnline = v => { const ms = Date.parse(String(v || "").replace(" ", "T")); return !isNaN(ms) && Date.now() - ms < 10 * 60000 && Date.now() - ms > -2 * 60000; };      // the app notes the time whenever someone opens it: "online" = opened in the last 10 minutes
+    const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const seenText = v => { const x = String(v || ""); if (x.length < 16) return x; const day = x.slice(0, 10), tm = x.slice(11, 16);
+      const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
+      return day === todayD ? "today, " + tm : day === yd ? "yesterday, " + tm : Number(day.slice(8, 10)) + " " + MON[Number(day.slice(5, 7)) - 1] + ", " + tm; };
+    const dShort = v => { const x = String(v || ""); return x.length >= 10 ? x.slice(8, 10) + "/" + x.slice(5, 7) + "/" + x.slice(0, 4) : x; };
+    $("#team").innerHTML = TEAM.length ? `<div class="tm-list">${TEAM.map(t => { const on = isOnline(t.last_seen);
+      return `<div class="tm-row"><div class="tm-av" style="--h:${ntHue(t.name)}">${esc(String(t.name || "?").trim().charAt(0).toUpperCase() || "?")}${on ? '<i class="tm-on" title="Online now"></i>' : ""}</div>
+        <div class="tm-b"><div class="name">${esc(t.name)}</div><div class="subtle${on ? " tm-onl" : ""}">${on ? "Online now" : "Last seen " + esc(seenText(t.last_seen))}</div></div>
+        <div class="tm-chips"><span class="tm-chip">opened ${int(t.opens)}\u00d7</span><span class="tm-chip alt">joined ${esc(dShort(t.first_seen))}</span></div></div>`; }).join("")}</div>`
       : '<div class="empty" style="padding:18px 8px">Nobody yet.</div>';
     renderPerf();
   } else {
