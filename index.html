@@ -797,6 +797,30 @@ html{background:var(--bg)}
 @keyframes toastring{from{--p:100%}to{--p:0%}}
 #toast.ok b{color:#a9f0c8} #toast.ok small{color:#cfe9d9}
 :root:not([data-theme="dark"]) #toast.ok b{color:#fff} :root:not([data-theme="dark"]) #toast.ok small{color:#e2f4ea}
+
+/* bell list: grouped, with seller avatars */
+  .nt-list{gap:0}
+  .nt-h{font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:12px 2px 4px}
+  .nt-item{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:8px 2px;gap:10px}
+  .nt-item:last-child{border-bottom:0}
+  .nt-item.new{background:none;border-color:var(--line)}
+  .nt-av{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12px var(--num,inherit);background:hsl(var(--h) 48% 88%);color:hsl(var(--h) 50% 26%)}
+  :root[data-theme="dark"] .nt-av{background:hsl(var(--h) 28% 22%);color:hsl(var(--h) 60% 80%)}
+  .nt-t{font-size:12px} .nt-t b{font-weight:650}
+  .nt-s{display:flex;align-items:center;gap:7px;margin-top:1px;font-size:10.5px;color:var(--muted)}
+  .nt-chip{padding:0 6px;border-radius:99px;font-size:9.5px;font-weight:700} .nt-chip.low{background:var(--low-bg);color:var(--low)} .nt-chip.out{background:var(--out-bg);color:var(--out)}
+  .nt-r{font:700 12px var(--num,inherit);color:var(--ink)}
+  .nt-new{width:7px;height:7px;margin-right:6px}
+  #dlgNotes .dlg-foot{gap:10px}
+  #dlgNotes .dlg-foot .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:38px;min-height:0;padding:0 20px;border-radius:99px;font-size:12.5px;font-weight:600;letter-spacing:.1px;box-shadow:none}
+  #dlgNotes #ntHistory{background:none;border:0;color:var(--gold-d);padding:0 6px 0 2px}
+  :root[data-theme="dark"] #dlgNotes #ntHistory{color:var(--gold)}
+  #dlgNotes #ntHistory .ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  #dlgNotes .dlg-foot .btn.primary,#dlgNotes .dlg-foot .btn.primary:hover{background:var(--ink) !important;color:var(--card) !important;border:0 !important;box-shadow:none}
+  #dlgNotes .dlg-foot .btn.primary:active{transform:scale(.97)}
+  #dlgNotes .dlg-foot{justify-content:space-between}
+  #dlgNotes .dlg-foot .btn,#dlgNotes .dlg-foot .btn.primary{flex:none !important;white-space:nowrap}
+  #dlgNotes .dlg-foot .btn.primary{padding:0 30px}
 </style>
 </head>
 <body>
@@ -1085,7 +1109,7 @@ html{background:var(--bg)}
 <dialog id="dlgNotes">
   <div class="dlg-head"><span>Notifications</span><span class="subtle" id="ntSub" style="margin-left:auto;font-weight:400;font-size:13px"></span></div>
   <div class="dlg-body"><div class="nt-list" id="ntList"></div></div>
-  <div class="dlg-foot"><button type="button" class="btn" id="ntHistory" style="margin-right:auto">See all in History</button><button type="button" class="btn primary" data-close>Close</button></div>
+  <div class="dlg-foot"><button type="button" class="btn" id="ntHistory" style="margin-right:auto">See all in History<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="btn primary" data-close>Close</button></div>
 </dialog>
 
 <dialog id="dlgName">
@@ -2425,17 +2449,23 @@ function noteCheck() {                                   // runs after every ref
   const m = fresh[0], p = PRODUCTS.find(x => x.sku === m.sku);
   toast(fresh.length > 1 ? fresh.length + " new sales by your team" : (m.by || "Someone") + " sold " + int(Math.abs(m.qty_change)) + " \u00d7 " + m.name + (p ? " \u00b7 " + int(p.stock) + " left" : ""));
 }
+const ntHue = s => { let h = 0; for (const c of String(s || "?")) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 function openNotes() {
   const list = noteSales(), fresh = new Set(noteUnread().map(m => m.id));
   $("#ntSub").textContent = isOwner() ? "Latest sales" : "Today's sales";
-  $("#ntList").innerHTML = list.length ? list.map(m => {
-    const p = PRODUCTS.find(x => x.sku === m.sku), left = p ? p.stock : null;
-    const lt = left === null ? "" : left <= 0 ? ' \u00b7 <span class="out">sold out</span>' : left <= p.reorder_level ? ' \u00b7 <span class="low">' + int(left) + ' left</span>' : " \u00b7 " + int(left) + " left";
-    return `<div class="nt-item${fresh.has(m.id) ? " new" : ""}"><div class="nt-ic">${ic("bag")}</div>
-      <div class="nt-b"><div class="nt-t">${fresh.has(m.id) ? '<span class="nt-new" aria-label="New"></span>' : ""}<b>${esc(isMine(m) ? "You" : m.by || "Someone")}</b> sold ${int(Math.abs(m.qty_change))} \u00d7 ${esc(m.name)}</div>
-        <div class="subtle">${esc(String(m.date).slice(11, 16))}${lt}</div></div>
+  const row = m => {
+    const p = PRODUCTS.find(x => x.sku === m.sku), left = p ? p.stock : null, who = isMine(m) ? "You" : m.by || "Someone";
+    const chip = left === null ? "" : left <= 0 ? '<span class="nt-chip out">sold out</span>' : left <= p.reorder_level ? '<span class="nt-chip low">' + int(left) + ' left</span>' : '<span class="nt-left">' + int(left) + ' left</span>';
+    return `<div class="nt-item${fresh.has(m.id) ? " new" : ""}"><div class="nt-av" style="--h:${ntHue(m.by)}">${esc(String(m.by || "?").trim().charAt(0).toUpperCase() || "?")}</div>
+      <div class="nt-b"><div class="nt-t">${fresh.has(m.id) ? '<span class="nt-new" aria-label="New"></span>' : ""}<b>${esc(who)}</b> sold ${int(Math.abs(m.qty_change))} \u00d7 ${esc(m.name)}</div>
+        <div class="nt-s">${esc(String(m.date).slice(11, 16))} ${chip}</div></div>
       <div class="nt-r">${money(Math.abs(m.qty_change) * m.unit_price)}</div></div>`;
-  }).join("") : '<div class="empty">No sales yet today. When a teammate sells something, it shows up here.</div>';
+  };
+  const newOnes = list.filter(m => fresh.has(m.id)), olderOnes = list.filter(m => !fresh.has(m.id));
+  $("#ntList").innerHTML = list.length
+    ? (newOnes.length ? '<div class="nt-h">New</div>' + newOnes.map(row).join("") : "")
+      + (olderOnes.length ? '<div class="nt-h">' + (newOnes.length ? "Earlier" : (isOwner() ? "Recent" : "Today")) + "</div>" + olderOnes.map(row).join("") : "")
+    : '<div class="empty">No sales yet today. When a teammate sells something, it shows up here.</div>';
   const top = list.length ? list[0].id : 0; if (top > NOTE_SEEN) { NOTE_SEEN = top; saveSeen(); }
   updateBell();
   $("#dlgNotes").showModal();
