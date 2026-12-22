@@ -19,7 +19,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>/* apply the saved (or system) light/dark choice before anything is drawn, so there is no flash */
-(function(){var t="";try{if(!localStorage.getItem("giftedit_auto2")){localStorage.removeItem("giftedit_theme");localStorage.setItem("giftedit_auto2","1")}}catch(e){}try{t=localStorage.getItem("giftedit_theme")||""}catch(e){}
+(function(){var t="";try{localStorage.removeItem("giftedit_theme")}catch(e){}try{t=sessionStorage.getItem("giftedit_theme")||""}catch(e){}
 var d=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.dataset.theme=d?"dark":"light";
 try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<ms.length;i++){ms[i].removeAttribute("media");ms[i].setAttribute("content",d?"#14100e":"#f8f4ed");}}catch(e){}})();</script>
@@ -1142,8 +1142,8 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 /* ---- display preferences, remembered on this phone only: hide amounts, dark mode ---- */
 let KEEP = null;                              // set only by a pull-down refresh: the page you were on and the eye, kept for that one reload
 try { const k = JSON.parse(localStorage.getItem("giftedit_keep") || "null"); localStorage.removeItem("giftedit_keep"); if (k && Date.now() - Number(k.at) < 120000) KEEP = k; } catch (e) {}
-let HIDE = KEEP ? KEEP.hide !== false : true, THEME = "";      // amounts start hidden when the app is opened; a pull-down refresh keeps the eye as you left it. Only dark mode is remembered for good
-try { THEME = localStorage.getItem("giftedit_theme") || ""; localStorage.removeItem("giftedit_hide"); } catch (e) {}
+let HIDE = KEEP ? KEEP.hide !== false : true, THEME = "";      // amounts start hidden when the app is opened; a pull-down refresh keeps the eye as you left it. The light/dark switch you tap lasts only while the app is open
+try { THEME = sessionStorage.getItem("giftedit_theme") || ""; localStorage.removeItem("giftedit_theme"); localStorage.removeItem("giftedit_hide"); } catch (e) {}      // a switch you tap lasts only while the app stays open; opening it again follows the phone
 const fmtMoney = n => Number(n || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const money = n => CUR + " " + (HIDE ? "\u2022\u2022\u2022\u2022" : fmtMoney(n));
 const price = n => isOwner() ? money(n) : CUR + " " + fmtMoney(n);      // staff always see selling prices (they quote them to customers); totals and takings still follow the eye
@@ -1165,7 +1165,7 @@ function applyPrefs() {
 $("#btnTheme").onclick = () => {
   const next = isDark() ? "light" : "dark";
   THEME = (SYSDARK && SYSDARK.matches) === (next === "dark") ? "" : next;      // tapping to the mode the phone is already in goes back to "follow the phone"
-  try { if (THEME) localStorage.setItem("giftedit_theme", THEME); else localStorage.removeItem("giftedit_theme"); } catch (e) {}
+  try { if (THEME) sessionStorage.setItem("giftedit_theme", THEME); else sessionStorage.removeItem("giftedit_theme"); } catch (e) {}
   applyPrefs();
 };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && THEME !== "light" && THEME !== "dark") applyPrefs(); });      // an app left in the background can miss the phone's switch: check again when it comes back
