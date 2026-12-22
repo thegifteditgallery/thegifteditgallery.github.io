@@ -28,8 +28,11 @@ try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
   /* scrollbars: on a phone the page shows its thin scroll bar only while you scroll and it fades away when you stop (like the shop). Inner boxes and desktop screens keep no visible bar. */
-  @media (hover:hover){ html,body,*{scrollbar-width:none;-ms-overflow-style:none} *::-webkit-scrollbar{display:none;width:0;height:0} }
-  @media (hover:none){ *:not(html):not(body){scrollbar-width:none;-ms-overflow-style:none} *:not(html):not(body)::-webkit-scrollbar{display:none;width:0;height:0} }
+  html,body,*{scrollbar-width:none;-ms-overflow-style:none} *::-webkit-scrollbar{display:none;width:0;height:0}
+  /* phones: a small scroll marker of fixed size (drawn by the script at the end), shown while scrolling and faded out after */
+  #scrollMark{position:fixed;top:0;right:max(2px,env(safe-area-inset-right,0px));width:4px;height:44px;border-radius:2px;background:rgba(70,50,30,.5);opacity:0;transition:opacity .35s ease;pointer-events:none;z-index:60;will-change:transform,opacity}
+  #scrollMark.on{opacity:1;transition:opacity .08s ease}
+  :root[data-theme="dark"] #scrollMark{background:rgba(255,245,225,.5)}
   :root{
     --bg:#f8f4ed; --card:#fffdf9; --ink:#241d18; --muted:#7a6e63; --line:#e6dccd;
     --gold:#b08d57; --gold-d:#8f6f3f; --dark:#2b2320;
@@ -2737,6 +2740,22 @@ async function refreshApp() {
   if (saved) rerender(); else startTab();
   if (!WHO) askName();
   flushQueue();
+})();
+</script>
+<script>
+/* small scroll marker for phones: fixed size whatever the page length, appears while scrolling, fades when you stop */
+(function(){
+  if(!window.matchMedia||!matchMedia("(hover:none)").matches) return;
+  var m=document.createElement("div"); m.id="scrollMark"; m.setAttribute("aria-hidden","true"); document.body.appendChild(m);
+  var t=0,TOP=70,BOT=96,H=44;
+  function place(){
+    var de=document.documentElement, max=de.scrollHeight-window.innerHeight;
+    if(max<40){m.classList.remove("on");return;}
+    var track=window.innerHeight-TOP-BOT-H, p=Math.min(1,Math.max(0,(window.scrollY||de.scrollTop)/max));
+    m.style.transform="translateY("+Math.round(TOP+p*track)+"px)";
+    m.classList.add("on"); clearTimeout(t); t=setTimeout(function(){m.classList.remove("on");},900);
+  }
+  window.addEventListener("scroll",place,{passive:true});
 })();
 </script>
 </body>
