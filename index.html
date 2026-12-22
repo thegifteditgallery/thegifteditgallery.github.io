@@ -752,6 +752,51 @@ html{background:var(--bg)}
   :root[data-theme="dark"] .bn-item{color:#eadfc6!important}
   :root[data-theme="dark"] .bn-item.active .ic{color:#f6d98f!important}
 }
+
+/* modern dialog footer buttons */
+.dlg-foot{gap:10px;align-items:center;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+.dlg-foot .btn{height:48px;padding:0 22px;border-radius:99px;font-size:15px;font-weight:600;letter-spacing:.2px;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s,filter .15s,background .15s,box-shadow .15s}
+.dlg-foot .btn:not(.primary):not(.danger){background:transparent;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.dlg-foot .btn:not(.primary):not(.danger):hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
+.dlg-foot .btn.primary{background:#2b2320 !important;border:0 !important;color:#f3e3bd !important;box-shadow:0 10px 22px -12px rgba(43,35,32,.85),inset 0 1px 0 rgba(255,255,255,.12)}
+.dlg-foot .btn.primary:hover{background:#3a2f2a !important;filter:none}
+:root[data-theme="dark"] .dlg-foot .btn.primary{background:linear-gradient(180deg,#d6b67f,#ad8650) !important;color:#2b2320 !important;box-shadow:0 10px 22px -10px rgba(160,124,70,.8),inset 0 1px 0 rgba(255,255,255,.4)}
+:root[data-theme="dark"] .dlg-foot .btn.primary:hover{background:linear-gradient(180deg,#dcbd88,#b58e56) !important}
+.dlg-foot .btn.primary:active,.dlg-foot .btn:active{transform:scale(.97)}
+.dlg-foot .btn.danger{background:color-mix(in srgb,var(--out) 10%,var(--card));border:0;color:var(--out);width:48px;padding:0;flex:0 0 48px}
+.dlg-foot .btn.danger:hover{background:var(--out-bg)}
+.dlg-foot .btn.danger::before{content:"";width:19px;height:19px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat}
+.dlg-foot .btn.danger span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){
+  .dlg-foot .btn:not(.danger){flex:1 1 0;min-width:0}
+  .dlg-foot .btn.primary{flex:1.5 1 0}
+  .dlg-foot .btn.danger{margin-right:0 !important}
+}
+
+/* modern notice: dark pill that slides up */
+#toast,#toast.ok,:root[data-theme="dark"] #toast.ok{background:#2b2320;color:#f6ead0;border:1px solid rgba(255,255,255,.07);border-radius:99px;box-shadow:0 20px 40px -16px rgba(43,35,32,.8),0 2px 6px rgba(43,35,32,.25);font-size:13.5px;font-weight:550;letter-spacing:.1px;width:max-content;max-width:90vw;padding:11px 20px;text-align:center;transform:translateX(-50%) translateY(14px) scale(.96);transition:opacity .22s,transform .38s cubic-bezier(.2,.9,.3,1.2)}
+#toast.show{transform:translateX(-50%) translateY(0) scale(1)}
+:root[data-theme="dark"] #toast,:root[data-theme="dark"] #toast.ok{background:#3a302b;border-color:rgba(255,255,255,.1);box-shadow:0 20px 40px -14px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.4)}
+#toast.ok,:root[data-theme="dark"] #toast.ok{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 22px 10px 10px;min-width:min(240px,90vw)}
+#toast.ok .tic{flex:none;width:32px;height:32px;border-radius:50%;background:#4fbf82;color:#0f2a1b;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(79,191,130,.22)}
+#toast.ok .tic svg{width:17px;height:17px;stroke-width:3}
+#toast.ok b{font-size:14.5px;font-weight:650;color:#fff;letter-spacing:.1px}
+#toast.ok small{font-size:12px;color:#cfc2a3;opacity:1;margin-top:1px}
+
+#toast.hasic{padding-left:10px}
+#toast .tic{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#toast:not(.ok) .tic{background:rgba(227,197,139,.18);color:#e3c58b;margin-right:10px}
+#toast:not(.ok) .tic .ic{width:17px;height:17px}
+#toast.hasic{display:flex;align-items:center;text-align:left}
+/* sale recorded: a forest-green success notice, the countdown is a ring around the tick */
+@property --p{syntax:'<percentage>';inherits:false;initial-value:100%}
+#toast.ok,:root[data-theme="dark"] #toast.ok{background:linear-gradient(135deg,#1c3a2b,#14291f);border:1px solid rgba(111,207,151,.45);color:#e8fbf0;box-shadow:0 18px 34px -14px rgba(20,60,40,.8),0 2px 6px rgba(0,0,0,.25);padding-bottom:10px}
+:root:not([data-theme="dark"]) #toast.ok{background:linear-gradient(135deg,#3a7a58,#2a6347);border-color:rgba(255,255,255,.3);box-shadow:0 18px 34px -14px rgba(42,99,71,.65),0 2px 6px rgba(0,0,0,.15)}
+#toast.ok .tic{position:relative;margin:3px;background:#6fcf97;color:#0f2a1b;box-shadow:none}
+#toast.ok.show .tic::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#b4f2cf var(--p),rgba(255,255,255,.14) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:toastring 2.6s linear forwards}
+@keyframes toastring{from{--p:100%}to{--p:0%}}
+#toast.ok b{color:#a9f0c8} #toast.ok small{color:#cfe9d9}
+:root:not([data-theme="dark"]) #toast.ok b{color:#fff} :root:not([data-theme="dark"]) #toast.ok small{color:#e2f4ea}
 </style>
 </head>
 <body>
@@ -978,8 +1023,8 @@ html{background:var(--bg)}
   <form method="dialog" id="formProduct" autocomplete="off">
     <div class="dlg-head" id="prodTitle">Add item</div>
     <div class="dlg-body">
-      <div><label>SKU</label><input id="p_sku" placeholder="Auto if blank"></div>
-      <div><label>Size (ml)</label><input id="p_size" type="number" min="0" step="any"></div>
+      <div id="skuWrap"><label>SKU</label><input id="p_sku" placeholder="Auto if blank"></div>
+      <div id="sizeWrap"><label>Size (ml)</label><input id="p_size" type="number" min="0" step="any"></div>
       <div class="full"><label>Name *</label><input id="p_name" required autocapitalize="words"></div>
       <div><label>Brand</label><input id="p_brand" autocapitalize="words"></div>
       <div><label>Category</label>
@@ -997,7 +1042,7 @@ html{background:var(--bg)}
       <div class="err" id="prodErr"></div>
     </div>
     <div class="dlg-foot">
-      <button type="button" class="btn danger hidden" id="btnDelProd" style="margin-right:auto">Remove</button>
+      <button type="button" class="btn danger hidden" id="btnDelProd" style="margin-right:auto" aria-label="Remove item"><span>Remove</span></button>
       <button type="button" class="btn" data-close>Cancel</button>
       <button type="submit" class="btn primary">Save</button>
     </div>
@@ -1202,7 +1247,8 @@ const KPI_ICONS = [[/your (sales|items)/, "user"], [/best seller/, "star"], [/pr
 function decorateCards() {
   document.querySelectorAll("main .card:not(.dec)").forEach(c => {
     c.classList.add("dec"); const l = c.querySelector(".label"); if (!l) return;
-    const t = l.textContent.toLowerCase(), hit = KPI_ICONS.find(k => k[0].test(t)); if (!hit) return;
+    const t = l.textContent.toLowerCase(), hit = KPI_ICONS.find(k => k[0].test(t));
+    if (!hit) return;
     c.insertAdjacentHTML("afterbegin", `<span class="kpi-ic" aria-hidden="true">${ic(hit[1])}</span>`);
   });
 }
@@ -1477,15 +1523,18 @@ function beep() {
     });
   } catch (e) {}
 }
-function toast(msg, ok, sub) {
+function toast(msg, ok, sub, icon) {
   if (ok) beep();
   const t = $("#toast"); t.classList.toggle("ok", !!ok); t.textContent = "";
   if (ok) { const c = document.createElement("span"); c.className = "tic"; c.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; t.appendChild(c); }
+  if (!ok && icon) { const c = document.createElement("span"); c.className = "tic"; c.innerHTML = ic(icon); t.appendChild(c); }       // e.g. the clock for a sale saved on the phone: the same icon as the waiting-sales button at the top
+  t.classList.toggle("hasic", !!(!ok && icon));
   const m = document.createElement("span");
   if (ok && sub) { const b = document.createElement("b"); b.textContent = msg; const sm = document.createElement("small"); sm.textContent = sub; m.append(b, sm); }
   else m.textContent = msg;
   t.appendChild(m);
-  t.setAttribute("role", "status"); t.classList.add("show");
+  t.setAttribute("role", "status"); if (t.classList.contains("show")) { t.classList.remove("show"); void t.offsetWidth; }      // a second notice while one is showing restarts the countdown line
+  t.classList.add("show");
   clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600);
 }
 const badge = p => ({ok: '<span class="badge ok">In stock</span>', low: '<span class="badge low">Low</span>', out: '<span class="badge out">Out</span>'}[p.status]);
@@ -2164,6 +2213,7 @@ function openProduct(sku) {
   const p = sku ? PRODUCTS.find(x => x.sku === sku) : null;
   $("#prodTitle").textContent = p ? "Edit item" : "Add item";
   $("#p_sku").value = p ? p.sku : ""; $("#p_sku").disabled = !!p;
+  $("#skuWrap").classList.toggle("hidden", !p); $("#sizeWrap").classList.toggle("full", !p);      // a new item gets its SKU automatically, so the box only shows (read-only) when editing
   $("#p_name").value = p ? p.name : ""; $("#p_brand").value = p ? p.brand : "";
   $("#p_category").value = p ? p.category : ""; $("#p_size").value = p ? p.size_ml || "" : "";
   $("#p_cost").value = p ? p.cost_price : ""; $("#p_price").value = p ? p.sell_price : "";
@@ -2309,7 +2359,7 @@ function instantSale(body) {
 }
 async function sendWaiting(instant) {
   const r = await flushQueue(false, true);
-  if (r === "offline") { if (instant) toast("Saved on this phone. It will be sent when the internet is back."); return; }
+  if (r === "offline") { if (instant) toast("Saved on this phone. It will be sent when the internet is back.", false, "", "clock"); return; }
   if (r === "signin") { try { await refresh(); } catch (e) {} flushQueue(false, true); }      // the sign-in or PIN box opens by itself, then the sale goes
 }
 let SAVING_MOVE = false;                                   // one Record tap at a time: a second tap is ignored until the first finishes
@@ -2337,7 +2387,7 @@ $("#formMove").onsubmit = async e => {
       const p = PRODUCTS.find(x => x.sku === body.sku), qn = Number(body.qty);
       if (p && qn > p.stock) $("#moveErr").textContent = "Not enough stock. " + p.name + " has only " + int(p.stock) + " left.";
       else if (!(qn > 0) || qn !== Math.round(qn)) $("#moveErr").textContent = NOT_RECORDED_MSG;
-      else if (queueSale(body)) { delete RID.move; $("#dlgMove").close(); toast("Saved on this phone. It will be sent when the internet is back."); rerender(); }
+      else if (queueSale(body)) { delete RID.move; $("#dlgMove").close(); toast("Saved on this phone. It will be sent when the internet is back.", false, "", "clock"); rerender(); }
       else $("#moveErr").textContent = NOT_RECORDED_MSG;
     } else $("#moveErr").textContent = err.message === OFFLINE_MSG ? NOT_RECORDED_MSG : err.message;
   }
