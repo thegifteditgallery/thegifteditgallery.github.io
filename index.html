@@ -2651,6 +2651,13 @@ async function loadOrders(quiet) {
   ORD_LOADING = false; renderOrders();
 }
 const waCustomer = o => "https://wa.me/233" + String(o.phone || "").replace(/^0/, "") + "?text=" + encodeURIComponent("Hello " + o.name + ", this is " + ($("#brandName").textContent || "us") + " about your order " + o.id + ".");
+function friendlyWhen(s) {      // "2026-12-21 12:05" -> Today, 12:05 / Yesterday, 12:05 / 20 Dec, 09:12 (the year only when it is not this year)
+  const x = String(s || ""), d = x.slice(0, 10), t = x.slice(11, 16);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return x;
+  let lab = dayHead(d);
+  if (lab !== "Today" && lab !== "Yesterday" && d.slice(0, 4) === String(new Date().getFullYear())) lab = lab.slice(0, -5);
+  return t ? lab + ", " + t : lab;
+}
 function ordCard(o) {
   const lines = o.items.map(i => `<div><span>${int(i.qty)} × ${esc(i.name)}${i.size_ml ? " · " + esc(i.size_ml) + " ml" : ""}</span><span>${money(i.qty * i.price)}</span></div>`).join("")
     + (o.delivery_tbc ? `<div><span>Delivery fee</span><span>to be confirmed</span></div>` : (o.delivery ? `<div><span>Delivery</span><span>${money(o.delivery)}</span></div>` : ""))
@@ -2668,7 +2675,7 @@ function ordCard(o) {
     : o.status === "Paid" ? bDeliv + (own ? bCancel : "")
     : o.status === "Delivered" ? (own ? bCancel : "") : "";
   return `<div class="ocard${o.status === "New" ? " isnew" : ""}">
-    <div class="ohead"><b>${esc(o.id)}</b><span class="ostat ${esc(o.status)}">${esc(o.status)}</span><span class="when">${esc(o.placed)}</span></div>
+    <div class="ohead"><b>${esc(o.id)}</b><span class="ostat ${esc(o.status)}">${esc(o.status)}</span><span class="when" title="${esc(o.placed)}">${esc(friendlyWhen(o.placed))}</span></div>
     <div class="ocust"><div class="ocinfo"><b>${esc(o.name)}</b> · ${esc(o.phone)}<div class="subtle">${how}</div></div><div class="ocrow"><a class="ocbtn call" href="tel:${esc(o.phone)}">${ic("phone")} Call</a><a class="ocbtn wa" href="${waCustomer(o)}" target="_blank" rel="noopener">${ic("chat")} WhatsApp</a></div></div>
     <div class="olines">${lines}</div>
     <div class="opay${warn ? " warn" : ""}">${pay}</div>
