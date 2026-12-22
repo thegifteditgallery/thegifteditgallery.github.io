@@ -900,6 +900,10 @@ html{background:var(--bg)}
 .staffbar .eyebtn{order:2}
 #todayLabel{order:3;flex:0 0 auto;display:inline-flex;align-self:flex-start;width:fit-content;padding:3px 12px;border-radius:99px;background:var(--gold-soft);color:var(--gold-d);font-size:11.5px;font-weight:600}
 :root[data-theme="dark"] #todayLabel{color:var(--gold)}
+/* history: today stands out */
+.hist-day.is-today{color:var(--gold-d) !important;font-weight:800;font-size:11px !important}
+:root[data-theme="dark"] .hist-day.is-today{color:var(--gold) !important}
+.mcard.mh.is-today{box-shadow:inset 3px 0 0 var(--gold) !important;padding-left:10px !important;background:color-mix(in srgb,var(--gold) 6%,transparent) !important}
 </style>
 </head>
 <body>
@@ -2282,8 +2286,8 @@ function dayHead(d) {
 function movesCards(list) {
   let last = "";
   return `<div class="only-mobile hist">${list.map(m => {
-    const day = String(m.date).slice(0, 10), head = day !== last ? '<div class="hist-day">' + esc(dayHead(m.date)) + "</div>" : ""; last = day;
-    return head + `<div class="mcard mh t-${esc(m.type)} ${m.cancelled ? "cancelled-row" : ""}">
+    const day = String(m.date).slice(0, 10), isToday = dayHead(m.date) === "Today", head = day !== last ? '<div class="hist-day' + (isToday ? " is-today" : "") + '">' + esc(dayHead(m.date)) + "</div>" : ""; last = day;
+    return head + `<div class="mcard mh t-${esc(m.type)} ${m.cancelled ? "cancelled-row" : ""}${isToday ? " is-today" : ""}">
       <div class="mh-ic" aria-hidden="true">${ic(moveIcon[m.type] || "history")}</div>
       <div><div class="name">${esc(m.name)}${moveBadge(m)}${payTag(m)}</div>
         <div class="sku">${esc(String(m.date).slice(11, 16) || m.date)} · ${moveLabel[m.type] || esc(m.type)}${m.by ? " · " + esc(m.by) : ""}</div>
