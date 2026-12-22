@@ -131,6 +131,7 @@ body.noBar { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
 .chips { flex-direction: column; align-items: flex-start; gap: 8px; overflow: visible; padding-top: 10px; }
 .chips .cg { display: flex; gap: 6px; align-items: center; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .chips .cg::-webkit-scrollbar { display: none; }
+.chips .cg[aria-label="Other groups"]::before { display: none; }   /* second row has no name: it starts at the left, under the first */
 .chips .cg::before { content: attr(aria-label); flex: none; width: 62px; font: 600 10.5px var(--ui, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
 .chips { scroll-padding-left: 16px; }
 .chip { flex: none; min-height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; }
@@ -236,6 +237,10 @@ textarea.in { padding: 12px 14px; min-height: 76px; resize: vertical; line-heigh
 
 /* toast */
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 40; max-width: min(92vw, 420px); padding: 12px 16px; border-radius: 12px; background: var(--panel); color: var(--on-panel); font-size: 14px; box-shadow: var(--shadow); text-align: center; }
+.toast { width: max-content; }
+.toast .walink { color: inherit; font-weight: 700; text-decoration: underline; padding: 8px 0; }
+:root[data-theme="dark"] .toast { background: #f3e6c8; color: #2b2320; box-shadow: 0 8px 28px rgba(0,0,0,.65); }   /* dark mode: a light pop-up that stands out from the dark page */
+:root[data-theme="dark"] .toast .undo { color: #6b4a12; }
 body.noBar .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 
 /* admin photos */
@@ -285,14 +290,15 @@ body.noBar .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 #s-checkout .back, #s-order .back { width: 40px; height: 40px; border-radius: 12px; }
 #s-checkout .pagehead h1 { font-family: var(--sans); font-weight: 700; font-size: 20px; }
 #s-checkout .lines { border: 0; border-radius: 16px; box-shadow: var(--card-sh); padding: 2px 14px; margin-top: 10px; }
-#s-checkout .line { padding: 8px 0; font-size: 13.5px; align-items: center; gap: 10px; }
+#s-checkout .line { padding: 6px 0; font-size: 13.5px; align-items: center; gap: 10px; }
 #s-checkout .line .lname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 #s-checkout .line .lname small { font-size: 11.5px; }
 #s-checkout .line .szml { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-left: 2px; white-space: nowrap; }
-#s-checkout .line .stepper { flex: none; width: 94px; min-height: 34px; border: 0; border-radius: 10px; background: var(--ok-bg); }
-#s-checkout .line .stepper button { width: 32px; height: 34px; font-size: 18px; color: var(--ok-ink); }
-#s-checkout .line .stepper b { font-size: 14px; color: var(--ok-ink); }
-#s-checkout .line .stepper .qin { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; text-align: center; font: 600 14px var(--num); color: var(--ok-ink); -moz-appearance: textfield; }
+#s-checkout .line .stepper { flex: none; width: 76px; min-height: 28px; border: 0; border-radius: 8px; background: var(--ok-bg); }
+#s-checkout .line .stepper button { position: relative; width: 24px; height: 28px; font-size: 15px; color: var(--ok-ink); }
+#s-checkout .line .stepper button::after { content: ""; position: absolute; inset: -8px -2px; }   /* the tap area stays bigger than the drawing */
+#s-checkout .line .stepper b { font-size: 13px; color: var(--ok-ink); }
+#s-checkout .line .stepper .qin { width: 26px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; text-align: center; font: 600 13px var(--num); color: var(--ok-ink); -moz-appearance: textfield; }
 #s-checkout .line .stepper .qin:focus { outline: 0; background: var(--card); box-shadow: 0 0 0 2px var(--ok-ink); }
 #s-checkout .line .amt { flex: none; min-width: 64px; text-align: right; }
 #s-checkout h2.q { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
@@ -507,12 +513,14 @@ function applyTheme(t) {
 applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 $("#btnTheme").addEventListener("click", () => {
   const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  store.set("giftedit_theme", t);
+  const sysDark = !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (sysDark === (t === "dark")) store.del("giftedit_theme"); else store.set("giftedit_theme", t);      // tapping to the mode the phone is already in goes back to "follow the phone"
   applyTheme(t);
 });
 { const SYSDARK = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
   const onSys = () => { const v = store.get("giftedit_theme"); if (v !== "light" && v !== "dark") applyTheme(SYSDARK.matches ? "dark" : "light"); };      // not chosen yet: follow the phone live
-  if (SYSDARK) { if (SYSDARK.addEventListener) SYSDARK.addEventListener("change", onSys); else if (SYSDARK.addListener) SYSDARK.addListener(onSys); } }
+  if (SYSDARK) { if (SYSDARK.addEventListener) SYSDARK.addEventListener("change", onSys); else if (SYSDARK.addListener) SYSDARK.addListener(onSys); }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && SYSDARK) onSys(); }); }      // an app left in the background can miss the phone's switch: check again when it comes back
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const WA_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.6z"/></svg>';
 const BOTTLE = '<svg viewBox="0 0 56 92" aria-hidden="true"><rect x="19" y="2" width="18" height="14" rx="3" fill="#2b2320"/><rect x="23" y="14" width="10" height="8" fill="#b08d57"/><rect x="6" y="22" width="44" height="66" rx="10" fill="#fffdf9" stroke="#2b2320" stroke-width="2"/><rect x="14" y="44" width="28" height="22" rx="3" style="fill:var(--lab)" opacity=".85"/></svg>';
@@ -566,10 +574,17 @@ function money(n) {
 }
 function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 function hashIdx(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 6; }
-function showToast(msg) {
-  const t = $("#toast"); t.classList.remove("mini"); t.textContent = msg; t.hidden = false;
-  clearTimeout(showToast.t); showToast.t = setTimeout(() => { t.hidden = true; }, 3200);
+function showToast(msg, waText) {
+  const t = $("#toast"); t.classList.remove("mini"); t.textContent = "";
+  const link = waText ? waLink(waText) : "", tail = "WhatsApp.";
+  if (link && msg.endsWith(tail)) {                   // "...message us on WhatsApp." with WhatsApp as a link that opens the chat
+    t.append(msg.slice(0, -tail.length));
+    const a = document.createElement("a"); a.className = "walink"; a.href = link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "WhatsApp"; t.append(a, ".");
+  } else t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(showToast.t); showToast.t = setTimeout(() => { t.hidden = true; }, link ? 7000 : 3200);   // longer when there is a link to tap
 }
+function moreToast(it) { showToast("You can order up to " + MAX_LINE + " of one item. For more, message us on WhatsApp.", "Hello! I would like to order more than " + MAX_LINE + " of " + it.name + "."); }
 function phoneShow(p) { const d = String(p || "").replace(/\D/g, ""); return d.length === 10 ? d.slice(0, 3) + " " + d.slice(3, 6) + " " + d.slice(6) : String(p || ""); }
 function phoneClean(v) {
   let d = String(v || "").replace(/\D/g, "");
@@ -1045,7 +1060,7 @@ document.addEventListener("click", ev => {
     const it = itemById(sku); if (!it) return;
     const q = BAG[sku] || 0;
     if (act === "add") BAG[sku] = 1;
-    else if (act === "inc") { const cap = Math.min(it.left, MAX_LINE); if (q >= cap) return showToast(q >= MAX_LINE ? "You can order up to " + MAX_LINE + " of one item. For more, message us on WhatsApp." : "That is all we have of this item right now."); BAG[sku] = q + 1; }
+    else if (act === "inc") { const cap = Math.min(it.left, MAX_LINE); if (q >= cap) return q >= MAX_LINE ? moreToast(it) : showToast("That is all we have of this item right now."); BAG[sku] = q + 1; }
     else if (act === "dec") { if (q <= 1) delete BAG[sku]; else BAG[sku] = q - 1; }
     saveBag(); updateCard(sku);
     if (!$("#s-checkout").hidden) {                       // + and − on the checkout page: redo the lines and totals; an empty bag goes back to the shop
@@ -1073,7 +1088,7 @@ document.addEventListener("change", ev => {
   const cap = Math.min(it.left, MAX_LINE), cur = BAG[sku] || 1;
   let n = parseInt(el.value, 10);
   if (!(n >= 1)) n = cur;                                // empty or 0: keep what it was (use − to take an item off)
-  if (n > cap) { n = cap; showToast(cap >= MAX_LINE ? "You can order up to " + MAX_LINE + " of one item. For more, message us on WhatsApp." : "That is all we have of this item right now."); }
+  if (n > cap) { n = cap; if (cap >= MAX_LINE) moreToast(it); else showToast("That is all we have of this item right now."); }
   BAG[sku] = n; saveBag(); updateCard(sku); renderCheckout();
 });
 $("#barGo").onclick = () => { if (bagCount() > 0) go("checkout", true); };
