@@ -2054,12 +2054,28 @@ let QRAF = 0;
 // phone keyboard: the Search key and scrolling both close it, so the results are never hidden behind it
 $("#q").setAttribute("enterkeyhint", "search");
 $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#q").blur(); } });
-(function () {
+(function () {            // scrolling the page or the results closes the keyboard, so nothing stays hidden behind it
   let y0 = null;
-  const arm = e => { y0 = e.touches && e.touches[0] ? e.touches[0].clientY : null; };
-  const move = (e, input) => { if (y0 === null || document.activeElement !== input || !e.touches || !e.touches[0]) return; if (Math.abs(e.touches[0].clientY - y0) > 12) { input.blur(); y0 = null; } };
-  document.addEventListener("touchstart", arm, {passive: true});
-  document.addEventListener("touchmove", e => { move(e, $("#q")); move(e, $("#m_find")); }, {passive: true});
+  document.addEventListener("touchstart", e => { y0 = e.touches && e.touches[0] ? e.touches[0].clientY : null; }, {passive: true});
+  document.addEventListener("touchmove", e => {
+    const a = document.activeElement;
+    if (y0 === null || !a || a.type !== "search" || !e.touches || !e.touches[0]) return;
+    if (Math.abs(e.touches[0].clientY - y0) > 12) { a.blur(); y0 = null; }
+  }, {passive: true});
+})();
+// phone keyboard: whichever box you tap is brought into the space above the keyboard
+(function () {
+  const vv = window.visualViewport; if (!vv) return;
+  let tm = 0;
+  const reveal = () => {
+    const el = document.activeElement;
+    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || /^(checkbox|radio|file|button|submit|range|color|hidden)$/.test(el.type)) return;
+    if (window.innerHeight - vv.height - vv.offsetTop < 80) return;                 // no keyboard up
+    const r = el.getBoundingClientRect();
+    if (r.bottom > vv.offsetTop + vv.height - 16 || r.top < vv.offsetTop + 8) { try { el.scrollIntoView({block: "center", behavior: "smooth"}); } catch (e) {} }
+  };
+  const soon = () => { clearTimeout(tm); tm = setTimeout(reveal, 280); };
+  document.addEventListener("focusin", soon); vv.addEventListener("resize", soon);
 })();
 $("#q").oninput = () => { cancelAnimationFrame(QRAF); QRAF = requestAnimationFrame(() => setTimeout(renderInventory, 60)); };      // wait for a pause in typing
 $("#statusFilter").onchange = renderInventory;
@@ -2220,22 +2236,23 @@ function findMoveItems() {
     : `<div class="mres none">No item matches “${esc($("#m_find").value.trim())}”</div>`;
   box.classList.remove("hidden"); return shown;
 }
-// Sell sheet on a phone: keep the sheet and its results in the space above the keyboard
+// Sell and every other sheet on a phone: keep the sheet (and the Sell results list) in the space above the keyboard
 function fitMoveSheet() {
-  const vv = window.visualViewport, dlg = $("#dlgMove"), box = $("#m_results");
-  if (!vv || !dlg.open) return;
-  const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-  if (kb > 80 && window.innerWidth <= 640) { dlg.style.marginBottom = kb + "px"; dlg.style.maxHeight = Math.max(200, vv.height - 8) + "px"; }
-  else { dlg.style.marginBottom = ""; dlg.style.maxHeight = ""; }
-  box.style.maxHeight = "";
-  if (kb > 80 && !box.classList.contains("hidden")) {
+  const vv = window.visualViewport; if (!vv) return;
+  const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop), up = kb > 80 && window.innerWidth <= 640;
+  document.querySelectorAll("dialog[open]").forEach(dlg => {
+    if (up) { dlg.style.marginBottom = kb + "px"; dlg.style.maxHeight = Math.max(200, vv.height - 8) + "px"; }
+    else { dlg.style.marginBottom = ""; dlg.style.maxHeight = ""; }
+  });
+  const box = $("#m_results"), dlg = $("#dlgMove"); box.style.maxHeight = "";
+  if (up && dlg.open && !box.classList.contains("hidden")) {
     const room = dlg.getBoundingClientRect().bottom - box.getBoundingClientRect().top - 12;
     box.style.maxHeight = Math.max(96, Math.min(216, room)) + "px";
     box.scrollIntoView({block: "nearest"});
   }
 }
 if (window.visualViewport) { visualViewport.addEventListener("resize", fitMoveSheet); visualViewport.addEventListener("scroll", fitMoveSheet); }
-$("#dlgMove").addEventListener("close", () => { $("#dlgMove").style.marginBottom = ""; $("#dlgMove").style.maxHeight = ""; $("#m_results").style.maxHeight = ""; });
+document.addEventListener("close", e => { if (e.target && e.target.tagName === "DIALOG") { e.target.style.marginBottom = ""; e.target.style.maxHeight = ""; if (e.target.id === "dlgMove") $("#m_results").style.maxHeight = ""; } }, true);
 $("#m_find").oninput = () => { $("#m_sku").value = ""; $("#m_info").textContent = ""; $("#m_price").value = ""; findMoveItems(); fitMoveSheet(); };
 $("#m_find").onfocus = () => { const el = $("#m_find"); if ($("#m_sku").value) setTimeout(() => { try { el.select(); } catch (e) {} }, 0); };
 $("#m_find").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const f = findMoveItems(); if (f.length) setMoveItem(f[0].sku, true); } };
