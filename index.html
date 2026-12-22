@@ -1455,7 +1455,7 @@ function applyRole() {
   setOrdBadge(ORD_NEW);
   showDTab(DTAB);
 }
-// a short two-note beep for every success message (the first tap anywhere unlocks sound on phones)
+// a soft glass-bell chime for every success message (the first tap anywhere unlocks sound on phones)
 let AUDIO = null;
 function unlockAudio() {
   try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; AUDIO = AUDIO || new AC(); if (AUDIO.state === "suspended") AUDIO.resume(); } catch (e) {}
@@ -1465,10 +1465,11 @@ function beep() {
   try {
     unlockAudio(); if (!AUDIO) return;
     const t0 = AUDIO.currentTime + 0.02;
-    [[880, 0], [1320, 0.13]].forEach(([f, d]) => {
+    // one clear bell note (D6) with two softer overtones that rings out slowly, plus a faint high shimmer
+    [[1175, 0.17 * 1.0, 3.8], [1175 * 2.0, 0.17 * 0.28, 3.8 * Math.pow(2.0, 0.7)], [1175 * 3.01, 0.17 * 0.1, 3.8 * Math.pow(3.01, 0.7)], [2350, 0.06, 7]].forEach(([f, peak, rate]) => {
       const o = AUDIO.createOscillator(), g = AUDIO.createGain(); o.type = "sine"; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.28, t0 + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.15);
-      o.connect(g); g.connect(AUDIO.destination); o.start(t0 + d); o.stop(t0 + d + 0.17);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(peak, t0 + 0.008); g.gain.setTargetAtTime(0.0001, t0 + 0.008, 1 / rate);
+      o.connect(g); g.connect(AUDIO.destination); o.start(t0); o.stop(t0 + 1.7);
     });
   } catch (e) {}
 }
