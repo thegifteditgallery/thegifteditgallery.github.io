@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>/* apply the saved (or system) light/dark choice before anything is drawn, so there is no flash */
 (function(){var t="";try{t=localStorage.getItem("giftedit_theme")||""}catch(e){}
-var d=t==="dark";
+var d=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.dataset.theme=d?"dark":"light";
 try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<ms.length;i++){ms[i].removeAttribute("media");ms[i].setAttribute("content",d?"#14100e":"#f8f4ed");}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1139,7 +1139,8 @@ try { THEME = localStorage.getItem("giftedit_theme") || ""; localStorage.removeI
 const fmtMoney = n => Number(n || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const money = n => CUR + " " + (HIDE ? "\u2022\u2022\u2022\u2022" : fmtMoney(n));
 const price = n => isOwner() ? money(n) : CUR + " " + fmtMoney(n);      // staff always see selling prices (they quote them to customers); totals and takings still follow the eye
-const isDark = () => THEME === "dark";                  // always opens light; dark only after the person switches it on
+const SYSDARK = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+const isDark = () => THEME === "dark" || (THEME !== "light" && !!SYSDARK && SYSDARK.matches);      // until the switch is tapped, follow the phone (light or dark)
 function applyPrefs() {
   const d = isDark();
   document.documentElement.dataset.theme = d ? "dark" : "light";
@@ -1154,6 +1155,7 @@ function applyPrefs() {
   });
 }
 $("#btnTheme").onclick = () => { THEME = isDark() ? "light" : "dark"; try { localStorage.setItem("giftedit_theme", THEME); } catch (e) {} applyPrefs(); };
+if (SYSDARK) { const onSys = () => { if (THEME !== "light" && THEME !== "dark") applyPrefs(); }; if (SYSDARK.addEventListener) SYSDARK.addEventListener("change", onSys); else if (SYSDARK.addListener) SYSDARK.addListener(onSys); }      // not chosen yet: the phone switches at sunset, so does the app
 document.addEventListener("click", e => { if (!e.target.closest(".eyebtn")) return;
   HIDE = !HIDE;
   applyPrefs(); if (SUMMARY) rerender(); if (activeTab() === "movements") renderMovements();
