@@ -842,6 +842,22 @@ html{background:var(--bg)}
 .tm-chip{font-size:10px;font-weight:600;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted);white-space:nowrap;line-height:1.5}
 .tm-chip.alt{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 90%,transparent)}
 @media (min-width:721px){.tm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:22px}}
+
+/* history: day groups and compact rows with a small type icon */
+.hist-day{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:7px 2px 2px}
+.hist-day:first-child{padding-top:2px}
+.mcard.mh{display:grid !important;grid-template-columns:24px minmax(0,1fr) auto !important;gap:8px !important;align-items:center;border:0;border-bottom:1px solid var(--rowline);border-radius:0 !important;box-shadow:none;background:none;margin-bottom:0 !important;padding:5px 2px !important}
+.mcard.mh:last-child{border-bottom:0}
+.mh-ic{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold-soft);color:var(--gold-d)}
+.mh-ic .ic{width:12px;height:12px}
+.t-IN .mh-ic{background:var(--ok-bg);color:var(--ok)} .t-ADJUST .mh-ic{background:var(--low-bg);color:var(--low)} .t-VOID .mh-ic{background:var(--out-bg);color:var(--out)}
+:root[data-theme="dark"] .t-OUT .mh-ic{color:var(--gold)}
+.mcard.mh .name{font-size:12px !important;font-weight:650;line-height:1.25 !important} .mcard.mh .sku{font-size:10px;margin-top:0;line-height:1.3}
+.mcard.mh .subtle{font-size:10.5px !important;line-height:1.3}
+.mcard.mh .mc-r b{font-size:12px} .mcard.mh .mc-r small{font-size:10px}
+.mcard.mh .tag-cancel,.mcard.mh .paytag{font-size:9px !important;padding:0 5px !important}
+.mcard.mh .btn{font-size:10px !important;padding:0 8px !important;margin-top:2px;height:auto !important;min-height:0 !important;line-height:1.6}
+#tab-movements .toolbar select{border-radius:99px;padding-left:14px}
 </style>
 </head>
 <body>
@@ -2213,15 +2229,26 @@ function movesTable(list) {
       <td>${esc(m.payment || "")}</td><td>${esc(m.by)}</td><td>${esc(m.note)}</td>
       <td>${m.type === "OUT" && !m.cancelled ? cancelBtn(m, moveQty(m)) : ""}</td></tr>`).join("")}</tbody></table></div>`;
 }
+const moveIcon = {IN: "plus", OUT: "bag", ADJUST: "adjust", VOID: "refresh"};
+function dayHead(d) {
+  const x = String(d || "").slice(0, 10), pad = n => String(n).padStart(2, "0"), ymd = t => t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+  const now = new Date(), y = new Date(); y.setDate(y.getDate() - 1);
+  if (x === ymd(now)) return "Today"; if (x === ymd(y)) return "Yesterday";
+  const mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(x.slice(5, 7)) - 1];
+  return x.length === 10 ? Number(x.slice(8, 10)) + " " + mon + " " + x.slice(0, 4) : x;
+}
 function movesCards(list) {
-  return `<div class="only-mobile">${list.map(m => `
-    <div class="mcard ${m.cancelled ? "cancelled-row" : ""}">
+  let last = "";
+  return `<div class="only-mobile hist">${list.map(m => {
+    const day = String(m.date).slice(0, 10), head = day !== last ? '<div class="hist-day">' + esc(dayHead(m.date)) + "</div>" : ""; last = day;
+    return head + `<div class="mcard mh t-${esc(m.type)} ${m.cancelled ? "cancelled-row" : ""}">
+      <div class="mh-ic" aria-hidden="true">${ic(moveIcon[m.type] || "history")}</div>
       <div><div class="name">${esc(m.name)}${moveBadge(m)}${payTag(m)}</div>
-        <div class="sku">${esc(m.date)} · ${moveLabel[m.type] || esc(m.type)}${m.by ? " · " + esc(m.by) : ""}</div>
+        <div class="sku">${esc(String(m.date).slice(11, 16) || m.date)} · ${moveLabel[m.type] || esc(m.type)}${m.by ? " · " + esc(m.by) : ""}</div>
         ${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}${m.type === "OUT" && !m.cancelled ? cancelBtn(m, moveQty(m)) : ""}</div>
       <div class="mc-r ${m.qty_change >= 0 ? "pos" : "neg"}"><b>${m.qty_change > 0 ? "+" : ""}${int(m.qty_change)}</b>
         <small>${showPrice(m) ? money(Math.abs(m.qty_change) * m.unit_price) : ""}</small></div>
-    </div>`).join("")}</div>`;
+    </div>`; }).join("")}</div>`;
 }
 const HISTORY_LIMIT = 300;
 let HIST = {list: [], more: false};
