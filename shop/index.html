@@ -132,10 +132,11 @@ body.noBar { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
 .chips .cg { display: flex; gap: 6px; align-items: center; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .chips .cg::-webkit-scrollbar { display: none; }
 .chips .cg[aria-label="Other groups"]::before { display: none; }   /* second row has no name: it starts at the left, under the first */
-.chips .cg::before { content: attr(aria-label); flex: none; width: 66px; white-space: nowrap; font: 500 11px var(--ui, system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
+.chips .cg::before { content: attr(aria-label); flex: none; width: 62px; white-space: nowrap; font: 500 10px var(--ui, system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
 .chips { scroll-padding-left: 16px; }
 .chip { flex: none; min-height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; }
 .chip[aria-pressed="true"] { background: var(--btn); border-color: var(--btn-line); color: var(--on-btn); font-weight: 600; }
+.chip.none:not([aria-pressed="true"]) { opacity: .42; }   /* nothing in this group for the chosen Shop for */
 
 /* grid + cards */
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 0; }
@@ -530,7 +531,8 @@ const GIFTBOX = '<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="26" 
 
 let DATA = null;                  // what the shop says: {business, currency, open, delivery_fee, momo, whatsapp, pickup_note, items}
 let BAG = {};                     // sku -> quantity
-let FILTER = "All";
+let FILTER = "All";      // Shop for: All / Women / Men / Unisex
+let CAT = "All";         // the other groups (Body Mist, Cosmetics, …): a separate filter, used together with Shop for
 let HOW = "Delivery", PAYM = "MoMo";
 let ADMIN = false, SESSION = "", PHOTOS = {};          // PHOTOS: sku -> data URL
 let ORDER = null;                 // the order the customer just placed
@@ -692,14 +694,11 @@ function renderNote(removed) {
   n.innerHTML = h;
 }
 function filterKeys() {
-  const items = DATA.items, have = {};
-  items.forEach(i => { if (i.audience) have[i.audience] = 1; });
-  const keys = ["All"];
-  ["Women", "Men", "Unisex"].forEach(a => { if (have[a]) keys.push(a); });
-  const cats = {};
-  items.forEach(i => { if (!i.audience && i.category) cats[i.category] = 1; });
-  Object.keys(cats).sort().forEach(c => keys.push(c));
-  return keys;
+  const items = DATA.items, have = {}, cats = {};
+  items.forEach(i => { if (i.audience) have[i.audience] = 1; if (i.category) cats[i.category] = 1; });
+  const aud = ["All"];
+  ["Women", "Men", "Unisex"].forEach(a => { if (have[a]) aud.push(a); });
+  return {aud: aud, cats: Object.keys(cats).sort()};
 }
 let QUERY = "";          // what the customer typed in the search box
 const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -709,14 +708,21 @@ function hit(it) {
   const hay = norm([it.name, it.brand, it.category, it.audience, it.size_ml ? it.size_ml + "ml " + it.size_ml + " ml" : ""].join(" "));
   return words.every(w => hay.indexOf(w) >= 0);
 }
-function matches(it, key) { return (key === "All" || it.audience === key || (!it.audience && it.category === key)) && hit(it); }
+function matches(it, key, cat) { cat = cat === undefined ? CAT : cat; return (key === "All" || it.audience === key) && (cat === "All" || it.category === cat) && hit(it); }
 function renderChips() {
-  const keys = filterKeys();
-  if (keys.indexOf(FILTER) < 0) FILTER = "All";
-  $("#chips").hidden = keys.length < 3;
-  const chip = k => '<button type="button" class="chip" data-f="' + esc(k) + '" aria-pressed="' + (k === FILTER) + '">' + esc(k) + "</button>";
-  const aud = keys.filter(k => k === "All" || k === "Women" || k === "Men" || k === "Unisex"), cats = keys.filter(k => aud.indexOf(k) < 0);      // Women / Men / Unisex are kept apart from the other groups (Home, …)
-  $("#chips").innerHTML = '<div class="cg" role="group" aria-label="Shop for">' + aud.map(chip).join("") + "</div>" + (cats.length ? '<div class="cg" role="group" aria-label="Other groups">' + cats.map(chip).join("") + "</div>" : "");
+  const k = filterKeys();
+  if (k.aud.indexOf(FILTER) < 0) FILTER = "All";
+  if (CAT !== "All" && k.cats.indexOf(CAT) < 0) CAT = "All";
+  $("#chips").hidden = k.aud.length + k.cats.length < 3;
+  const chip = (x, f) => '<button type="button" class="chip" data-' + f + '="' + esc(x) + '" aria-pressed="' + (x === (f === "f" ? FILTER : CAT)) + '">' + esc(x) + "</button>";
+  $("#chips").innerHTML = '<div class="cg" role="group" aria-label="Shop for">' + k.aud.map(x => chip(x, "f")).join("") + "</div>" + (k.cats.length ? '<div class="cg" role="group" aria-label="Other groups">' + ["All"].concat(k.cats).map(x => chip(x, "c")).join("") + "</div>" : "");
+  markEmptyGroups();
+}
+// a group that has nothing for the chosen Shop for is shown faded (still tappable, it then says nothing is there yet)
+function markEmptyGroups() {
+  document.querySelectorAll("#chips .chip[data-c]").forEach(c => {
+    const g = c.dataset.c; c.classList.toggle("none", g !== "All" && !DATA.items.some(it => (FILTER === "All" || it.audience === FILTER) && it.category === g));
+  });
 }
 function picHtml(it) {
   const idx = hashIdx(it.sku), url = PHOTOS[it.sku];
@@ -733,18 +739,20 @@ function renderGrid() {
   const items = DATA.items;
   $("#searchBox").hidden = !items.length;
   if (!items.length) { $("#grid").innerHTML = '<div class="empty">Nothing is in the shop yet. Please check back soon.</div>'; return; }
-  $("#grid").innerHTML = items.map(it => '<article class="card' + (it.sold_out || it.left < 1 ? " sold" : "") + '" data-sku="' + esc(it.sku) + '"' + (matches(it, FILTER) ? "" : " hidden") + ">" +
+  $("#grid").innerHTML = items.map(it => '<article class="card' + (it.sold_out || it.left < 1 ? " sold" : "") + '" data-sku="' + esc(it.sku) + '"' + (matches(it, FILTER, CAT) ? "" : " hidden") + ">" +
     picHtml(it) + '<div class="info"><h3>' + esc(it.name) + '</h3><div class="meta">' + esc(it.brand || it.category || "") + '</div><div class="prow"><span class="price amt">' + esc(money(it.price)) + "</span>" + (it.size_ml ? '<span class="sz">' + esc(it.size_ml) + "ml</span>" : "") + '</div><div class="act">' + actHtml(it) + "</div></div></article>").join("");
   if (QUERY) applyFilter(FILTER);          // a refresh while a search is typed keeps the search and its message
 }
-function applyFilter(key) {
-  FILTER = key;
-  document.querySelectorAll("#chips .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f === key)));
+function applyFilter(key, cat) {
+  FILTER = key; if (cat !== undefined) CAT = cat;
+  document.querySelectorAll("#chips .chip[data-f]").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f === FILTER)));
+  document.querySelectorAll("#chips .chip[data-c]").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.c === CAT)));
+  markEmptyGroups();
   let shown = 0;
-  document.querySelectorAll("#grid .card").forEach(c => { const it = itemById(c.dataset.sku), ok = !!(it && matches(it, key)); c.hidden = !ok; if (ok) shown++; });
+  document.querySelectorAll("#grid .card").forEach(c => { const it = itemById(c.dataset.sku), ok = !!(it && matches(it, FILTER, CAT)); c.hidden = !ok; if (ok) shown++; });
   const nm = $("#noMatch"), has = document.querySelectorAll("#grid .card").length > 0;
   nm.hidden = !(has && !shown);
-  if (!nm.hidden) $("#noMatchTxt").textContent = QUERY.trim() ? "No items match “" + QUERY.trim() + "”. Try another word." : "Nothing in this group yet.";
+  if (!nm.hidden) $("#noMatchTxt").textContent = QUERY.trim() ? "No items match “" + QUERY.trim() + "”. Try another word." : "Nothing for this choice yet.";
   $("#qClear").hidden = !QUERY;
 }
 function updateCard(sku) {
@@ -1055,8 +1063,9 @@ async function checkAdmin() {
 
 /* ---------- wiring ---------- */
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("button, a, [data-f]"); if (!t) return;
+  const t = ev.target.closest("button, a, [data-f], [data-c]"); if (!t) return;
   if (t.dataset.f) return applyFilter(t.dataset.f);
+  if (t.dataset.c) return applyFilter(FILTER, t.dataset.c);
   const sku = t.dataset.sku, act = t.dataset.act;
   if (act && sku) {
     const it = itemById(sku); if (!it) return;
