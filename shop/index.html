@@ -12,8 +12,8 @@
 /* apply the colour mode before the first paint, so the page never flashes: the saved choice if the switch was ever tapped, otherwise whatever the phone is set to. */
 (function () {
   var t = "light";
-  try{if(!localStorage.getItem("giftedit_auto2")){localStorage.removeItem("giftedit_theme");localStorage.setItem("giftedit_auto2","1")}}catch(e){}
-  try { var v = localStorage.getItem("giftedit_theme"); if (v === "dark" || (v !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)) t = "dark"; } catch (e) {}
+  try { localStorage.removeItem("giftedit_theme"); } catch (e) {}      // an old saved choice is dropped: a tapped switch now lasts only while the page stays open
+  try { var v = sessionStorage.getItem("giftedit_theme"); if (v === "dark" || (v !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)) t = "dark"; } catch (e) {}
   document.documentElement.dataset.theme = t;
   try {
     var m = document.querySelectorAll('meta[name="theme-color"]');
@@ -132,7 +132,7 @@ body.noBar { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
 .chips .cg { display: flex; gap: 6px; align-items: center; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .chips .cg::-webkit-scrollbar { display: none; }
 .chips .cg[aria-label="Other groups"]::before { display: none; }   /* second row has no name: it starts at the left, under the first */
-.chips .cg::before { content: attr(aria-label); flex: none; width: 62px; font: 600 10.5px var(--ui, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
+.chips .cg::before { content: attr(aria-label); flex: none; width: 74px; white-space: nowrap; font: 700 12.5px var(--ui, system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
 .chips { scroll-padding-left: 16px; }
 .chip { flex: none; min-height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; }
 .chip[aria-pressed="true"] { background: var(--btn); border-color: var(--btn-line); color: var(--on-btn); font-weight: 600; }
@@ -273,6 +273,8 @@ body.noBar .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .card .stepper { min-height: 32px; border: 0; border-radius: 10px; background: var(--ok-bg); }
 .card .stepper button { color: var(--ok-ink); font-size: 18px; }
 .card .stepper b { color: var(--ok-ink); font-size: 13px; }
+.card .stepper .qin { width: 34px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; text-align: center; font: 600 13px var(--num); color: var(--ok-ink); -moz-appearance: textfield; }
+.card .stepper .qin:focus { outline: 0; background: var(--card); box-shadow: 0 0 0 2px var(--ok-ink); }
 .chip { border: 0; background: var(--card); box-shadow: var(--card-sh); }
 .chip[aria-pressed="true"] { box-shadow: none; }
 /* dark mode: the filter pills had almost the same colour as the page, so give them an outline and make the chosen one gold */
@@ -503,7 +505,7 @@ const store = {
   sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
   sdel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
 };
-/* light / dark switch (same saved choice as the stock app: "giftedit_theme") */
+/* light / dark switch: follows the phone; a tap lasts only while the page stays open (same as the stock app) */
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.removeAttribute("media"); m.setAttribute("content", t === "dark" ? "#181311" : "#f8f4ed"); });
@@ -514,11 +516,11 @@ applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light")
 $("#btnTheme").addEventListener("click", () => {
   const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   const sysDark = !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-  if (sysDark === (t === "dark")) store.del("giftedit_theme"); else store.set("giftedit_theme", t);      // tapping to the mode the phone is already in goes back to "follow the phone"
+  try { if (sysDark === (t === "dark")) sessionStorage.removeItem("giftedit_theme"); else sessionStorage.setItem("giftedit_theme", t); } catch (e) {}      // tapping to the mode the phone is already in goes back to "follow the phone"
   applyTheme(t);
 });
 { const SYSDARK = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
-  const onSys = () => { const v = store.get("giftedit_theme"); if (v !== "light" && v !== "dark") applyTheme(SYSDARK.matches ? "dark" : "light"); };      // not chosen yet: follow the phone live
+  const onSys = () => { let v = ""; try { v = sessionStorage.getItem("giftedit_theme"); } catch (e) {} if (v !== "light" && v !== "dark") applyTheme(SYSDARK.matches ? "dark" : "light"); };      // not chosen yet: follow the phone live
   if (SYSDARK) { if (SYSDARK.addEventListener) SYSDARK.addEventListener("change", onSys); else if (SYSDARK.addListener) SYSDARK.addListener(onSys); }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && SYSDARK) onSys(); }); }      // an app left in the background can miss the phone's switch: check again when it comes back
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -714,7 +716,7 @@ function renderChips() {
   $("#chips").hidden = keys.length < 3;
   const chip = k => '<button type="button" class="chip" data-f="' + esc(k) + '" aria-pressed="' + (k === FILTER) + '">' + esc(k) + "</button>";
   const aud = keys.filter(k => k === "All" || k === "Women" || k === "Men" || k === "Unisex"), cats = keys.filter(k => aud.indexOf(k) < 0);      // Women / Men / Unisex are kept apart from the other groups (Home, …)
-  $("#chips").innerHTML = '<div class="cg" role="group" aria-label="Who it is for">' + aud.map(chip).join("") + "</div>" + (cats.length ? '<div class="cg" role="group" aria-label="Other groups">' + cats.map(chip).join("") + "</div>" : "");
+  $("#chips").innerHTML = '<div class="cg" role="group" aria-label="Shop for">' + aud.map(chip).join("") + "</div>" + (cats.length ? '<div class="cg" role="group" aria-label="Other groups">' + cats.map(chip).join("") + "</div>" : "");
 }
 function picHtml(it) {
   const idx = hashIdx(it.sku), url = PHOTOS[it.sku];
@@ -725,7 +727,7 @@ function actHtml(it) {
   if (it.sold_out || it.left < 1) return '<button type="button" class="btn" disabled>Sold out</button>';
   if (!DATA.open) return '<button type="button" class="btn" disabled>Add</button>';
   if (q < 1) return '<button type="button" class="btn" data-act="add" data-sku="' + esc(it.sku) + '" aria-label="Add ' + esc(it.name) + ' to the bag">Add</button>';
-  return '<div class="stepper"><button type="button" data-act="dec" data-sku="' + esc(it.sku) + '" aria-label="Fewer ' + esc(it.name) + '">−</button><b aria-live="polite">' + q + '</b><button type="button" data-act="inc" data-sku="' + esc(it.sku) + '" aria-label="More ' + esc(it.name) + '">+</button></div>';
+  return '<div class="stepper"><button type="button" data-act="dec" data-sku="' + esc(it.sku) + '" aria-label="Fewer ' + esc(it.name) + '">−</button><input class="qin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="' + q + '" data-qin="' + esc(it.sku) + '" aria-label="Amount of ' + esc(it.name) + ', type a number"><button type="button" data-act="inc" data-sku="' + esc(it.sku) + '" aria-label="More ' + esc(it.name) + '">+</button></div>';
 }
 function renderGrid() {
   const items = DATA.items;
@@ -1078,7 +1080,7 @@ document.addEventListener("click", ev => {
   if (t.dataset.how) { HOW = t.dataset.how; return renderCheckout(); }
   if (t.dataset.pay) { PAYM = t.dataset.pay; return renderCheckout(); }
 });
-/* the number between − and + on the checkout can be typed: it is applied when the keyboard is closed or Enter is pressed */
+/* the number between − and + (on the shop page and on the checkout) can be typed: it is applied when the keyboard is closed or Enter is pressed */
 document.addEventListener("focusin", ev => { const el = ev.target; if (el.matches && el.matches("[data-qin]")) setTimeout(() => { try { el.select(); } catch (e) {} }, 0); });
 document.addEventListener("input", ev => { const el = ev.target; if (el.matches && el.matches("[data-qin]")) { const v = el.value.replace(/\D/g, ""); if (v !== el.value) el.value = v; } });
 document.addEventListener("keydown", ev => { const el = ev.target; if (ev.key === "Enter" && el.matches && el.matches("[data-qin]")) { ev.preventDefault(); el.blur(); } });
@@ -1089,7 +1091,7 @@ document.addEventListener("change", ev => {
   let n = parseInt(el.value, 10);
   if (!(n >= 1)) n = cur;                                // empty or 0: keep what it was (use − to take an item off)
   if (n > cap) { n = cap; if (cap >= MAX_LINE) moreToast(it); else showToast("That is all we have of this item right now."); }
-  BAG[sku] = n; saveBag(); updateCard(sku); renderCheckout();
+  BAG[sku] = n; saveBag(); updateCard(sku); if (!$("#s-checkout").hidden) renderCheckout();
 });
 $("#barGo").onclick = () => { if (bagCount() > 0) go("checkout", true); };
 /* clear the whole bag with one tap; a short "Undo" message lets the customer take it back */
