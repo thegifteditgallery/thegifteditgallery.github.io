@@ -755,7 +755,7 @@ html{background:var(--bg)}
 
 /* modern dialog footer buttons */
 .dlg-foot{gap:10px;align-items:center;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
-.dlg-foot .btn{height:48px;padding:0 22px;border-radius:99px;font-size:15px;font-weight:600;letter-spacing:.2px;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s,filter .15s,background .15s,box-shadow .15s}
+.dlg-foot .btn{height:40px;padding:0 20px;border-radius:99px;font-size:14px;font-weight:600;letter-spacing:.15px;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s,filter .15s,background .15s,box-shadow .15s}
 .dlg-foot .btn:not(.primary):not(.danger){background:transparent;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);color:color-mix(in srgb,var(--ink) 80%,transparent)}
 .dlg-foot .btn:not(.primary):not(.danger):hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
 .dlg-foot .btn.primary{background:#2b2320 !important;border:0 !important;color:#f3e3bd !important;box-shadow:0 10px 22px -12px rgba(43,35,32,.85),inset 0 1px 0 rgba(255,255,255,.12)}
@@ -763,14 +763,15 @@ html{background:var(--bg)}
 :root[data-theme="dark"] .dlg-foot .btn.primary{background:linear-gradient(180deg,#d6b67f,#ad8650) !important;color:#2b2320 !important;box-shadow:0 10px 22px -10px rgba(160,124,70,.8),inset 0 1px 0 rgba(255,255,255,.4)}
 :root[data-theme="dark"] .dlg-foot .btn.primary:hover{background:linear-gradient(180deg,#dcbd88,#b58e56) !important}
 .dlg-foot .btn.primary:active,.dlg-foot .btn:active{transform:scale(.97)}
-.dlg-foot .btn.danger{background:color-mix(in srgb,var(--out) 10%,var(--card));border:0;color:var(--out);width:48px;padding:0;flex:0 0 48px}
+.dlg-foot .btn.danger{background:color-mix(in srgb,var(--out) 10%,var(--card));border:0;color:var(--out);width:40px;padding:0;flex:0 0 40px}
 .dlg-foot .btn.danger:hover{background:var(--out-bg)}
-.dlg-foot .btn.danger::before{content:"";width:19px;height:19px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat}
+.dlg-foot .btn.danger::before{content:"";width:17px;height:17px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat}
 .dlg-foot .btn.danger span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:640px){
-  .dlg-foot .btn:not(.danger){flex:1 1 0;min-width:0}
-  .dlg-foot .btn.primary{flex:1.5 1 0}
-  .dlg-foot .btn.danger{margin-right:0 !important}
+  .dlg-foot{padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .dlg-foot .btn:not(.danger){flex:none}
+  .dlg-foot .btn.primary{min-width:104px;padding:0 24px}
+  .dlg-foot .btn:not(.primary):not(.danger){padding:0 18px}
 }
 
 /* modern notice: dark pill that slides up */
