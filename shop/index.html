@@ -292,6 +292,8 @@ body.noBar .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 #s-checkout .line .stepper { flex: none; width: 94px; min-height: 34px; border: 0; border-radius: 10px; background: var(--ok-bg); }
 #s-checkout .line .stepper button { width: 32px; height: 34px; font-size: 18px; color: var(--ok-ink); }
 #s-checkout .line .stepper b { font-size: 14px; color: var(--ok-ink); }
+#s-checkout .line .stepper .qin { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; text-align: center; font: 600 14px var(--num); color: var(--ok-ink); -moz-appearance: textfield; }
+#s-checkout .line .stepper .qin:focus { outline: 0; background: var(--card); box-shadow: 0 0 0 2px var(--ok-ink); }
 #s-checkout .line .amt { flex: none; min-width: 64px; text-align: right; }
 #s-checkout h2.q { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
 .seg button { min-height: 40px; border: 0; border-radius: 12px; font-size: 14px; box-shadow: var(--card-sh); }
@@ -799,7 +801,7 @@ function renderCheckout() {
   if (!DATA) return go("shop");
   const lines = bagLines();
   $("#coLines").innerHTML = lines.map(l => '<div class="line" data-line="' + esc(l.it.sku) + '"><div class="lname"><span>' + esc(l.it.name) + (l.it.size_ml ? ' <small class="szml">' + esc(l.it.size_ml) + " ml</small>" : "") + '</span><small class="muted">' + esc(money(l.it.price)) + ' each</small></div>' +
-    '<div class="stepper" role="group" aria-label="Amount of ' + esc(l.it.name) + '"><button type="button" data-act="dec" data-sku="' + esc(l.it.sku) + '" aria-label="Fewer ' + esc(l.it.name) + '">−</button><b aria-live="polite">' + l.q + '</b><button type="button" data-act="inc" data-sku="' + esc(l.it.sku) + '" aria-label="More ' + esc(l.it.name) + '">+</button></div>' +
+    '<div class="stepper" role="group" aria-label="Amount of ' + esc(l.it.name) + '"><button type="button" data-act="dec" data-sku="' + esc(l.it.sku) + '" aria-label="Fewer ' + esc(l.it.name) + '">−</button><input class="qin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="' + l.q + '" data-qin="' + esc(l.it.sku) + '" aria-label="Amount of ' + esc(l.it.name) + ', type a number"><button type="button" data-act="inc" data-sku="' + esc(l.it.sku) + '" aria-label="More ' + esc(l.it.name) + '">+</button></div>' +
     '<span class="amt">' + esc(money(l.q * l.it.price)) + "</span></div>").join("");
   $("#coEditWrap").hidden = false;
   $("#coEdit").onclick = () => go("shop", true);
@@ -1060,6 +1062,19 @@ document.addEventListener("click", ev => {
   if (t.dataset.pact) { return t.dataset.pact === "pick" ? pickPhoto(sku) : removePhoto(sku); }
   if (t.dataset.how) { HOW = t.dataset.how; return renderCheckout(); }
   if (t.dataset.pay) { PAYM = t.dataset.pay; return renderCheckout(); }
+});
+/* the number between − and + on the checkout can be typed: it is applied when the keyboard is closed or Enter is pressed */
+document.addEventListener("focusin", ev => { const el = ev.target; if (el.matches && el.matches("[data-qin]")) setTimeout(() => { try { el.select(); } catch (e) {} }, 0); });
+document.addEventListener("input", ev => { const el = ev.target; if (el.matches && el.matches("[data-qin]")) { const v = el.value.replace(/\D/g, ""); if (v !== el.value) el.value = v; } });
+document.addEventListener("keydown", ev => { const el = ev.target; if (ev.key === "Enter" && el.matches && el.matches("[data-qin]")) { ev.preventDefault(); el.blur(); } });
+document.addEventListener("change", ev => {
+  const el = ev.target; if (!el.matches || !el.matches("[data-qin]")) return;
+  const sku = el.dataset.qin, it = itemById(sku); if (!it) return;
+  const cap = Math.min(it.left, MAX_LINE), cur = BAG[sku] || 1;
+  let n = parseInt(el.value, 10);
+  if (!(n >= 1)) n = cur;                                // empty or 0: keep what it was (use − to take an item off)
+  if (n > cap) { n = cap; showToast(cap >= MAX_LINE ? "You can order up to " + MAX_LINE + " of one item. For more, message us on WhatsApp." : "That is all we have of this item right now."); }
+  BAG[sku] = n; saveBag(); updateCard(sku); renderCheckout();
 });
 $("#barGo").onclick = () => { if (bagCount() > 0) go("checkout", true); };
 /* clear the whole bag with one tap; a short "Undo" message lets the customer take it back */
