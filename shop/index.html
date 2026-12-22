@@ -132,7 +132,7 @@ body.noBar { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
 .chips .cg { display: flex; gap: 6px; align-items: center; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .chips .cg::-webkit-scrollbar { display: none; }
 .chips .cg[aria-label="Other groups"]::before { display: none; }   /* second row has no name: it starts at the left, under the first */
-.chips .cg::before { content: attr(aria-label); flex: none; width: 74px; white-space: nowrap; font: 700 12.5px var(--ui, system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
+.chips .cg::before { content: attr(aria-label); flex: none; width: 66px; white-space: nowrap; font: 500 11px var(--ui, system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
 .chips { scroll-padding-left: 16px; }
 .chip { flex: none; min-height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; }
 .chip[aria-pressed="true"] { background: var(--btn); border-color: var(--btn-line); color: var(--on-btn); font-weight: 600; }
