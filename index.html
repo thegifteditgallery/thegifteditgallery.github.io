@@ -418,6 +418,7 @@ try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m
   input,select,textarea{border-radius:10px;padding:9px 12px;transition:border-color .15s,box-shadow .15s,background .15s}
   input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
   input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:var(--ring)}
+  #m_price[readonly]{opacity:.65;cursor:not-allowed;border-style:dashed}   /* a sale price is locked: it looks locked */
   select{appearance:none;-webkit-appearance:none;background-image:var(--chev);background-repeat:no-repeat;background-position:right 11px center;background-size:15px;padding-right:34px;cursor:pointer}
   .filters select,.filters input{padding:7px 12px;border-radius:10px;font-size:14px}
   .filters select{padding-right:32px}
@@ -1161,7 +1162,13 @@ function applyPrefs() {
     b.querySelector(".t").textContent = HIDE ? "Show amounts" : "Hide amounts";
   });
 }
-$("#btnTheme").onclick = () => { THEME = isDark() ? "light" : "dark"; try { localStorage.setItem("giftedit_theme", THEME); } catch (e) {} applyPrefs(); };
+$("#btnTheme").onclick = () => {
+  const next = isDark() ? "light" : "dark";
+  THEME = (SYSDARK && SYSDARK.matches) === (next === "dark") ? "" : next;      // tapping to the mode the phone is already in goes back to "follow the phone"
+  try { if (THEME) localStorage.setItem("giftedit_theme", THEME); else localStorage.removeItem("giftedit_theme"); } catch (e) {}
+  applyPrefs();
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden && THEME !== "light" && THEME !== "dark") applyPrefs(); });      // an app left in the background can miss the phone's switch: check again when it comes back
 if (SYSDARK) { const onSys = () => { if (THEME !== "light" && THEME !== "dark") applyPrefs(); }; if (SYSDARK.addEventListener) SYSDARK.addEventListener("change", onSys); else if (SYSDARK.addListener) SYSDARK.addListener(onSys); }      // not chosen yet: the phone switches at sunset, so does the app
 document.addEventListener("click", e => { if (!e.target.closest(".eyebtn")) return;
   HIDE = !HIDE;
@@ -2194,13 +2201,13 @@ function syncMove(resetPrice) {
   $("#m_info").textContent = !p ? "" : isOwner() ? `Currently ${int(p.stock)} in stock · cost ${money(p.cost_price)} · price ${price(p.sell_price)}`
     : `Currently ${int(p.stock)} in stock · price ${price(p.sell_price)}`;
   $("#priceWrap").classList.toggle("hidden", !isOwner() && t !== "OUT");
-  $("#m_price").readOnly = !isOwner();                              // staff cannot change the price: it is the price saved for the item
+  $("#m_price").readOnly = t === "OUT" || !isOwner();               // a sale always uses the price saved for the item (staff and admin); only Stock in and Adjust let the admin type a price
   $("#priceLabel").textContent = isOwner() ? "Unit price" : "Price";
   $("#payWrap").classList.toggle("hidden", t !== "OUT");
   $("#typeRow").classList.toggle("hidden", !isOwner()); $("#moveTitle").textContent = isOwner() ? "Stock movement" : "Record a sale";
   $("#m_qtyLabel").textContent = t === "ADJUST" ? "Change (+ or −)" : "Quantity";
   $("#m_hint").textContent = t === "IN" ? (isOwner() ? "Adds a new batch. Unit price = what you paid per item for this batch; the oldest items are sold first, each at its own cost." : "Adds the items you received to stock.")
-    : t === "OUT" ? (isOwner() ? "Removes from stock. Unit price = what the customer paid per item." : "") + (Number($("#m_qty").value) > 0 && Number($("#m_price").value) >= 0 && $("#m_price").value !== "" ? (isOwner() ? "  " : "") + "Total: " + price(Number($("#m_qty").value) * Number($("#m_price").value)) : "")
+    : t === "OUT" ? (isOwner() ? "Removes from stock at the item's saved price." : "") + (Number($("#m_qty").value) > 0 && Number($("#m_price").value) >= 0 && $("#m_price").value !== "" ? (isOwner() ? "  " : "") + "Total: " + price(Number($("#m_qty").value) * Number($("#m_price").value)) : "")
     : "Correct the count after a stocktake, breakage or loss. Use a negative number to remove.";
   $("#m_hint").classList.toggle("hidden", !$("#m_hint").textContent.trim());      // nothing to say (staff, before a quantity is typed): no empty gap
   if (resetPrice && p) $("#m_price").value = t === "OUT" ? p.sell_price : (isOwner() ? p.cost_price : "");
