@@ -19,7 +19,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>/* apply the saved (or system) light/dark choice before anything is drawn, so there is no flash */
-(function(){var t="";try{t=localStorage.getItem("giftedit_theme")||""}catch(e){}
+(function(){var t="";try{if(!localStorage.getItem("giftedit_auto2")){localStorage.removeItem("giftedit_theme");localStorage.setItem("giftedit_auto2","1")}}catch(e){}try{t=localStorage.getItem("giftedit_theme")||""}catch(e){}
 var d=t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.dataset.theme=d?"dark":"light";
 try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<ms.length;i++){ms[i].removeAttribute("media");ms[i].setAttribute("content",d?"#14100e":"#f8f4ed");}}catch(e){}})();</script>
