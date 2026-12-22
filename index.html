@@ -544,7 +544,6 @@ try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m
 .insc h3 .ic{width:1.15em;height:1.15em;flex:none;color:var(--muted)}
 .insc p{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}
 .inshead.good,.insc.good{border-left-color:var(--ok)} .inshead.warn,.insc.warn{border-left-color:var(--low)} .inshead.bad,.insc.bad{border-left-color:var(--out)}
-.insnote{font-size:12.5px;color:var(--muted);line-height:1.45;margin:4px 2px 0}
 .batch,.costnote{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px;white-space:normal}
 .mrow small.costnote{margin-top:2px;white-space:normal}
 .mrow>div:first-child{min-width:0}
@@ -552,6 +551,11 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
 
   /* ---- v26 additions: payment choice, cancel, running costs, offline queue, scanning, labels, share ---- */
   .rowflex{display:flex;gap:8px;align-items:stretch} .rowflex select{flex:1;min-width:0}
+  .rowflex input{flex:1;min-width:0} #m_sku{display:none}
+  .mresults{margin-top:6px;max-height:216px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;-webkit-overflow-scrolling:touch}
+  .mres{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .mres:hover,.mres.on{background:var(--gold-soft)} .mres b{font-weight:600} .mres small{color:var(--muted);white-space:nowrap}
+  .mres.none{cursor:default;color:var(--muted);justify-content:flex-start} .mres.none:hover{background:none}
   .rowflex .btn{flex:none;padding:0 12px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
   .seg.four label{padding:8px 4px;font-size:13px;min-height:40px;box-sizing:border-box}
   .btn.cancelbtn{color:var(--out);margin-top:6px;min-height:36px}
@@ -663,7 +667,6 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
   .insc{padding:8px 13px !important;border-radius:14px !important}
   .insc h3{font-size:13.5px !important;margin:0 0 2px !important}
   .insc p{font-size:12.5px !important;line-height:1.4 !important}
-  .insnote{font-size:11px !important}
   /* history cards */
   .mcard{padding:8px 11px !important;margin-bottom:7px !important;border-radius:14px !important}
   .mcard .name{font-size:13.5px !important}
@@ -879,7 +882,6 @@ html{background:var(--bg)}
         </div>
         <div class="panel"><h2>Revenue and profit over time</h2><div id="finTrend"></div></div>
         <div class="panel"><h2>Profit by item</h2><div id="byPerfume"></div></div>
-        <p class="subtle hint">Profit = revenue minus what the items sold cost you: the oldest items are sold first, each at the price you paid for its batch (first in, first out). The cost is saved on the sale, so later price changes never change old profit. Running costs are the bills you add yourself (rent, transport, packaging…). Profit after expenses = profit minus running costs. The stock you buy is not counted twice: its cost is already in the cost of items sold.</p>
       </div>
 
     </div>
@@ -981,7 +983,9 @@ html{background:var(--bg)}
   <form method="dialog" id="formMove" autocomplete="off">
     <div class="dlg-head" id="moveTitle">Stock movement</div>
     <div class="dlg-body">
-      <div class="full"><label>Item</label><div class="rowflex"><select id="m_sku" required></select><button type="button" class="btn" id="btnScanSale" aria-label="Scan a barcode or QR code" title="Scan a barcode or QR code"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg></button></div>
+      <div class="full"><label for="m_find">Item</label><div class="rowflex"><input type="search" id="m_find" placeholder="Search name, brand or code…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="btn" id="btnScanSale" aria-label="Scan a barcode or QR code" title="Scan a barcode or QR code"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg></button></div>
+        <select id="m_sku" hidden aria-hidden="true" tabindex="-1"></select>
+        <div class="mresults hidden" id="m_results" role="listbox" aria-label="Matching items"></div>
         <div class="hint" id="m_info"></div></div>
       <div class="full" id="typeRow"><div class="seg">
         <label id="inLabel"><input type="radio" name="mtype" value="IN" checked><span><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Stock in</span></label>
@@ -1937,8 +1941,7 @@ function renderInsights() {
   const {R, cur, prev} = INS, r = buildInsights(cur, prev, PRODUCTS, R);
   $("#insLabel").textContent = `${nice(R.from)} – ${nice(R.to)}, compared with ${R.vs} (${nice(R.pf)} – ${nice(R.pt)})` + (INSLOAD ? " · updating…" : "");
   box.innerHTML = `<div class="inshead ${r.head.tone}"><h2>${esc(r.head.title)}</h2><p>${esc(r.head.text)}</p></div>
-    <div class="insgrid">${r.items.map(i => `<div class="insc ${i.tone}"><h3>${ic(i.icon)}<span>${esc(i.title)}</span></h3><p>${esc(i.text)}</p></div>`).join("")}</div>
-    <p class="insnote">These notes compare this period with the one before it and change with every sale. Average sale = revenue ÷ number of sales. Cost of sales (cost of items sold) = what the items you sold cost you. Stock at cost (cost of items in stock) = what the items still on the shelf cost you.</p>`;
+    <div class="insgrid">${r.items.map(i => `<div class="insc ${i.tone}"><h3>${ic(i.icon)}<span>${esc(i.title)}</span></h3><p>${esc(i.text)}</p></div>`).join("")}</div>`;
 }
 $("#iMode").onchange = () => loadInsights();
 
@@ -2145,19 +2148,47 @@ $("#btnDelProd").onclick = async () => { if (await removeProduct(editingSku)) $(
 
 function openMove(sku, type) {
   if (!PRODUCTS.length) { toast("Add an item first"); return; }
-  $("#m_sku").innerHTML = PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} · ${int(p.stock)} left</option>`).join("");
-  if (sku) $("#m_sku").value = sku;
+  $("#m_sku").innerHTML = `<option value=""></option>` + PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} · ${int(p.stock)} left</option>`).join("");
+  $("#m_find").value = ""; $("#m_results").classList.add("hidden"); $("#m_results").innerHTML = "";
+  $("#m_sku").value = PRODUCTS.some(x => x.sku === sku) ? sku : "";
   if (!isOwner()) type = "OUT";                                    // staff only record sales
   document.querySelector(`input[name=mtype][value=${type || "IN"}]`).checked = true;
   $("#m_qty").value = ""; $("#m_note").value = ""; $("#moveErr").textContent = "";
   let lastPay = "Cash"; try { lastPay = localStorage.getItem("giftedit_pay") || "Cash"; } catch (e) {}
   (document.querySelector(`input[name=mpay][value="${lastPay}"]`) || document.querySelector("input[name=mpay]")).checked = true;
-  syncMove(true); $("#dlgMove").showModal(); $("#m_qty").focus();
+  if ($("#m_sku").value) { const p = PRODUCTS.find(x => x.sku === $("#m_sku").value); $("#m_find").value = moveItemText(p); }
+  const has = !!$("#m_sku").value; $("#m_qty").autofocus = has; $("#m_find").autofocus = !has;       // the browser puts the cursor on the autofocus box when the form opens
+  syncMove(true); $("#dlgMove").showModal(); ($("#m_sku").value ? $("#m_qty") : $("#m_find")).focus();
 }
+/* The Item box is a search, like the one in Inventory: type part of a name, brand or code, then tap the item. The hidden list underneath still holds the chosen item. */
+const moveItemText = p => p.name + " · " + int(p.stock) + " left";
+function setMoveItem(sku, goQty) {
+  const p = PRODUCTS.find(x => x.sku === sku), sel = $("#m_sku");
+  if (p && !sel.querySelector(`option[value="${CSS.escape(p.sku)}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${esc(p.sku)}">${esc(moveItemText(p))}</option>`);
+  sel.value = p ? p.sku : ""; $("#m_find").value = p ? moveItemText(p) : "";
+  $("#m_results").classList.add("hidden"); $("#moveErr").textContent = ""; syncMove(true);
+  if (p && goQty) $("#m_qty").focus();
+}
+function findMoveItems() {
+  const q = $("#m_find").value.trim().toLowerCase(), box = $("#m_results");
+  if (!q) { box.classList.add("hidden"); box.innerHTML = ""; return []; }
+  const rows = PRODUCTS.filter(p => (p._s || (p._s = [p.name, p.brand, p.sku, p.category, p.supplier, p.barcode].map(x => String(x || "").toLowerCase()).join("\u0001"))).includes(q));
+  const starts = p => String(p.name || "").toLowerCase().startsWith(q) ? 0 : 1;
+  rows.sort((a, b) => starts(a) - starts(b)); const shown = rows.slice(0, 20);
+  box.innerHTML = shown.length ? shown.map(p => `<button type="button" class="mres" role="option" data-sku="${esc(p.sku)}"><span><b>${esc(p.name)}</b>${p.brand ? ` <small>${esc(p.brand)}</small>` : ""}</span><small>${int(p.stock)} left</small></button>`).join("") + (rows.length > shown.length ? `<div class="mres none">Keep typing to narrow it down (${int(rows.length)} match)</div>` : "")
+    : `<div class="mres none">No item matches “${esc($("#m_find").value.trim())}”</div>`;
+  box.classList.remove("hidden"); return shown;
+}
+$("#m_find").oninput = () => { $("#m_sku").value = ""; $("#m_info").textContent = ""; $("#m_price").value = ""; findMoveItems(); };
+$("#m_find").onfocus = () => { const el = $("#m_find"); if ($("#m_sku").value) setTimeout(() => { try { el.select(); } catch (e) {} }, 0); };
+$("#m_find").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const f = findMoveItems(); if (f.length) setMoveItem(f[0].sku, true); } };
+$("#m_find").onblur = () => setTimeout(() => { const p = PRODUCTS.find(x => x.sku === $("#m_sku").value); if (p) $("#m_find").value = moveItemText(p); }, 150);
+$("#m_results").onmousedown = e => e.preventDefault();                  // tapping a result must not take the focus away first
+$("#m_results").onclick = e => { const b = e.target.closest(".mres[data-sku]"); if (b) setMoveItem(b.dataset.sku, true); };
 function syncMove(resetPrice) {
-  const p = PRODUCTS.find(x => x.sku === $("#m_sku").value); if (!p) return;
+  const p = PRODUCTS.find(x => x.sku === $("#m_sku").value);          // nothing chosen yet (p undefined): the form still shows its layout, only the item details wait
   const t = document.querySelector("input[name=mtype]:checked").value;
-  $("#m_info").textContent = isOwner() ? `Currently ${int(p.stock)} in stock · cost ${money(p.cost_price)} · price ${price(p.sell_price)}`
+  $("#m_info").textContent = !p ? "" : isOwner() ? `Currently ${int(p.stock)} in stock · cost ${money(p.cost_price)} · price ${price(p.sell_price)}`
     : `Currently ${int(p.stock)} in stock · price ${price(p.sell_price)}`;
   $("#priceWrap").classList.toggle("hidden", !isOwner() && t !== "OUT");
   $("#m_price").readOnly = !isOwner();                              // staff cannot change the price: it is the price saved for the item
@@ -2169,7 +2200,7 @@ function syncMove(resetPrice) {
     : t === "OUT" ? (isOwner() ? "Removes from stock. Unit price = what the customer paid per item." : "") + (Number($("#m_qty").value) > 0 && Number($("#m_price").value) >= 0 && $("#m_price").value !== "" ? (isOwner() ? "  " : "") + "Total: " + price(Number($("#m_qty").value) * Number($("#m_price").value)) : "")
     : "Correct the count after a stocktake, breakage or loss. Use a negative number to remove.";
   $("#m_hint").classList.toggle("hidden", !$("#m_hint").textContent.trim());      // nothing to say (staff, before a quantity is typed): no empty gap
-  if (resetPrice) $("#m_price").value = t === "OUT" ? p.sell_price : (isOwner() ? p.cost_price : "");
+  if (resetPrice && p) $("#m_price").value = t === "OUT" ? p.sell_price : (isOwner() ? p.cost_price : "");
 }
 $("#m_sku").onchange = () => syncMove(true);
 $("#m_qty").oninput = $("#m_price").oninput = () => syncMove(false);
@@ -2201,6 +2232,7 @@ let SAVING_MOVE = false;                                   // one Record tap at 
 $("#formMove").onsubmit = async e => {
   e.preventDefault();
   if (SAVING_MOVE) return;
+  if (!$("#m_sku").value) { $("#moveErr").textContent = "Choose an item first: type its name in the search box, then tap it."; $("#m_find").focus(); return; }
   SAVING_MOVE = true;
   const btn = e.target.querySelector("button[type=submit]"), label = btn.textContent; btn.disabled = true; btn.textContent = "Saving…";
   try { if (!WHO) await askName(); } catch (x) {}
@@ -2588,8 +2620,8 @@ function unknownCode(code, then) {
 function pickItemByScan() {
   openScan(code => {
     const p = productByCode(code);
-    if (p) { $("#dlgScan").close(); if ($("#m_sku").querySelector(`option[value="${CSS.escape(p.sku)}"]`)) { $("#m_sku").value = p.sku; syncMove(true); $("#m_qty").focus(); } toast(p.name, true, int(p.stock) + " in stock"); }
-    else unknownCode(code, p2 => { if (p2) { $("#m_sku").value = p2.sku; syncMove(true); $("#m_qty").focus(); } });
+    if (p) { $("#dlgScan").close(); setMoveItem(p.sku, true); toast(p.name, true, int(p.stock) + " in stock"); }
+    else unknownCode(code, p2 => { if (p2) setMoveItem(p2.sku, true); });
   }, "Scan an item");
 }
 $("#btnScanSale").onclick = pickItemByScan;
