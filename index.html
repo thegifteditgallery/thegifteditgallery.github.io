@@ -27,9 +27,9 @@ try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-  /* no visible scrollbars (scrolling by finger or wheel still works) */
-  html,body,*{scrollbar-width:none;-ms-overflow-style:none}
-  *::-webkit-scrollbar{display:none;width:0;height:0}
+  /* scrollbars: on a phone the page shows its thin scroll bar only while you scroll and it fades away when you stop (like the shop). Inner boxes and desktop screens keep no visible bar. */
+  @media (hover:hover){ html,body,*{scrollbar-width:none;-ms-overflow-style:none} *::-webkit-scrollbar{display:none;width:0;height:0} }
+  @media (hover:none){ *:not(html):not(body){scrollbar-width:none;-ms-overflow-style:none} *:not(html):not(body)::-webkit-scrollbar{display:none;width:0;height:0} }
   :root{
     --bg:#f8f4ed; --card:#fffdf9; --ink:#241d18; --muted:#7a6e63; --line:#e6dccd;
     --gold:#b08d57; --gold-d:#8f6f3f; --dark:#2b2320;
