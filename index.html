@@ -981,7 +981,7 @@ html{background:var(--bg)}
       <div><label>Brand</label><input id="p_brand" autocapitalize="words"></div>
       <div><label>Category</label>
         <input id="p_category" list="cats" placeholder="e.g. Parfum">
-        <datalist id="cats"><option>Eau De Parfum</option><option>Eau De Toilette</option><option>Cologne</option><option>Parfum / Extrait</option><option>Body Mist</option><option>Oil</option><option>Gift Set</option></datalist>
+        <datalist id="cats"><option>Eau de Parfum</option><option>Eau de Toilette</option><option>Cologne</option><option>Parfum / Extrait</option><option>Body Mist</option><option>Oil</option><option>Gift Set</option></datalist>
       </div>
       <div><label>Cost price *</label><input id="p_cost" type="number" min="0" step="any" required></div>
       <div><label>Sell price *</label><input id="p_price" type="number" min="0" step="any" required></div>
@@ -1388,10 +1388,11 @@ let mainHidden = false;
 function hideMain(on) { if (mainHidden === on) return; mainHidden = on; document.querySelector("main").style.visibility = on ? "hidden" : ""; }
 // Capitalise Each Word: item names, brands and categories always read "Vanilla Dusk" / "Hair Product", whatever was typed or saved before
 const tc = s => String(s == null ? "" : s).replace(/(^|[\s\-\/(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const tcat = t => tc(t).replace(/(\S\s)De\b/g, "$1de");   // categories: "Eau de Parfum" keeps a small "de"
 function tcData(x) {
   if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) tcData(x[i]); }
   else if (x && typeof x === "object") {
-    if (typeof x.sku === "string") { if (typeof x.name === "string") x.name = tc(x.name); if (typeof x.brand === "string") x.brand = tc(x.brand); if (typeof x.category === "string") x.category = tc(x.category); }
+    if (typeof x.sku === "string") { if (typeof x.name === "string") x.name = tc(x.name); if (typeof x.brand === "string") x.brand = tc(x.brand); if (typeof x.category === "string") x.category = tcat(x.category); }
     for (const k in x) { const v = x[k]; if (v && typeof v === "object") tcData(v); }
   }
   return x;
@@ -2146,7 +2147,7 @@ $("#formProduct").onsubmit = async e => {
   const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
   const btnText = btn.textContent; btn.textContent = "Saving…";      // saving goes to Google and back: show that it is working
   const body = {sku: $("#p_sku").value, name: tc($("#p_name").value.trim()), brand: tc($("#p_brand").value.trim()),
-    category: tc($("#p_category").value), size_ml: $("#p_size").value || 0, cost_price: $("#p_cost").value,
+    category: tcat($("#p_category").value), size_ml: $("#p_size").value || 0, cost_price: $("#p_cost").value,
     sell_price: $("#p_price").value, reorder_level: "",       // the low-stock level is always the Settings default (B5)
     opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value, barcode: $("#p_barcode").value.trim(), in_shop: $("#p_shop").checked, audience: $("#p_for").value};
   if (!editingSku) body.rid = rid_("prod", JSON.stringify(body));
