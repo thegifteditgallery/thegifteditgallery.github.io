@@ -2197,7 +2197,7 @@ function setMoveItem(sku, goQty) {
   if (p && !sel.querySelector(`option[value="${CSS.escape(p.sku)}"]`)) sel.insertAdjacentHTML("beforeend", `<option value="${esc(p.sku)}">${esc(moveItemText(p))}</option>`);
   sel.value = p ? p.sku : ""; $("#m_find").value = p ? moveItemText(p) : "";
   $("#m_results").classList.add("hidden"); $("#moveErr").textContent = ""; syncMove(true);
-  if (p && goQty) $("#m_qty").focus();
+  if (p && goQty) $("#m_find").blur(); // keyboard goes away; it shows again only when the quantity box is tapped
 }
 function findMoveItems() {
   const q = $("#m_find").value.trim().toLowerCase(), box = $("#m_results");
