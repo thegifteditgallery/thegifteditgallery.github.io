@@ -852,6 +852,10 @@ html{background:var(--bg)}
 .mcard.mh:last-child{border-bottom:0 !important}
 .hist-day{border-bottom:1.5px solid #d9cbb3;padding-bottom:4px !important;margin-bottom:2px}
 :root[data-theme="dark"] .mcard.mh,:root[data-theme="dark"] .hist-day{border-bottom-color:#4a3c33 !important}
+.eyebtn,.eyebtn[aria-pressed=true]{background:transparent !important;border:0 !important;box-shadow:none !important;color:var(--muted) !important;min-width:42px !important;padding:0 !important;justify-content:center}
+.eyebtn[aria-pressed=true]{color:var(--gold-d) !important}
+:root[data-theme="dark"] .eyebtn[aria-pressed=true]{color:var(--gold) !important}
+.eyebtn .ic{width:30px !important;height:30px !important}
 .mh-ic{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold-soft);color:var(--gold-d)}
 .mh-ic .ic{width:12px;height:12px}
 .t-IN .mh-ic{background:var(--ok-bg);color:var(--ok)} .t-ADJUST .mh-ic{background:var(--low-bg);color:var(--low)} .t-VOID .mh-ic{background:var(--out-bg);color:var(--out)}
