@@ -863,7 +863,17 @@ function renderCheckout() {
     (HOW === "Delivery" ? '<div><span class="muted">Delivery</span><span class="amt">' + (tbc ? "To be confirmed" : esc(money(fee))) + "</span></div>" : "") +
     '<div class="sum"><span>' + (tbc ? "Total (items only)" : "Total") + '</span><span class="amt">' + esc(money(sub + fee)) + "</span></div>" +
     (tbc ? '<p class="muted" style="margin:8px 0 0;font-size:13px;line-height:1.45">The delivery fee is not included yet. We will confirm it with you on WhatsApp.</p>' : "");
-  store.del("ge_me");   // checkout details are never kept: each order starts with an empty form (this also clears what older visits saved)
+  /* the name, phone and delivery place from the last order are kept on this phone and filled in once when checkout opens; the person only changes what is different */
+  const form = $("#coForm");
+  if (!form.dataset.pre) {
+    form.dataset.pre = "1";
+    let me = null; try { me = JSON.parse(store.get("ge_me") || "null"); } catch (e) {}
+    if (me && typeof me === "object") {
+      if (!$("#coName").value && me.name) $("#coName").value = String(me.name);
+      if (!$("#coPhone").value && me.phone) $("#coPhone").value = phoneShow(me.phone);
+      if (!$("#coAddr").value && me.addr) $("#coAddr").value = String(me.addr);
+    }
+  }
   $("#coGo").textContent = busy ? "Placing your order…" : "Place order";
   $("#coGo").disabled = busy || !DATA.open;
 }
@@ -896,8 +906,10 @@ async function placeOrder(ev) {
   }
   store.sdel("ge_rid");
   tellShop(r.data.order, r.data.code, 0);
-  store.del("ge_me");
+  let prev = {}; try { prev = JSON.parse(store.get("ge_me") || "null") || {}; } catch (e) {}
+  store.set("ge_me", JSON.stringify({name, phone, addr: addr || prev.addr || ""}));   // kept on this phone for the next order
   ["#coName", "#coPhone", "#coAddr", "#coNote"].forEach(id => { const f = $(id); if (f) f.value = ""; });
+  $("#coForm").dataset.pre = "";                                                       // the next visit to checkout fills them in again
   ORDER = Object.assign({}, r.data, {name, phone, address: payload.address, txn: ""});
   store.set("ge_order", JSON.stringify(ORDER));
   BAG = {}; saveBag();
