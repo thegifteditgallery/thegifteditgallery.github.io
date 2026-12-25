@@ -922,6 +922,17 @@ html{background:var(--bg)}
 #pMode,#iMode{min-height:36px !important;height:36px !important;font-size:13px !important;padding-left:36px !important;background-position:13px center,right 12px center !important}
 #tab-dashboard .stitle b{min-height:36px !important;height:36px;font-size:13px !important;padding-left:36px !important;background-position:13px center !important}
 .eyebtn.eyebtn{height:36px !important;min-height:36px !important}
+#ovShelf{margin:8px 0 10px !important;padding:9px 12px !important}
+#ovShelf .gl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ovShelf .label{margin:0 !important;font-size:9.5px !important}
+#ovShelf .pill{font-size:9.5px;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap;background:var(--gold-soft);color:var(--gold-d)}
+:root[data-theme="dark"] #ovShelf .pill{color:var(--gold)}
+#ovShelf .gv{margin:3px 0 6px;font-family:var(--serif);font-size:16px;line-height:1.1;color:var(--ink)}
+#ovShelf .gv small{font:500 10.5px/1 system-ui,sans-serif;color:var(--muted);margin-left:4px}
+#ovShelf .gbar{height:5px;border-radius:99px;background:var(--gold-soft);overflow:hidden}
+#ovShelf .gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-d));border-radius:99px}
+#ovShelf .gs{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:10px;color:var(--muted)}
+#ovShelf .gs b{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -1048,6 +1059,7 @@ html{background:var(--bg)}
 
       <div class="dview" id="dv-overview">
         <div class="cards k4" id="ovCards"></div>
+        <div class="dec hidden" id="ovShelf"></div>
         <div class="grid21">
           <div>
             <div class="panel" id="ovTrendPanel"><h2>Revenue and profit</h2><div id="trend"></div></div>
@@ -1965,6 +1977,12 @@ function renderPerf() {
     <div class="card profit"><div class="label">Profit</div><div class="value ${pc}">${money(r.profit)}</div><div class="sub">${marginTxt}</div></div>
     <div class="card"><div class="label">Items sold</div><div class="value">${int(r.units)}</div><div class="sub">average sale ${money(avg)}</div></div>
     <div class="card ${att ? "warn" : ""}"><div class="label">Needs attention</div><div class="value">${int(att)}</div><div class="sub">${s ? int(s.low) + " low · " + int(s.out) + " out" : ""}</div></div>`;
+  const shelf = s ? Number(s.retail_value) || 0 : 0, sold = Number(r.revenue) || 0, pctSold = sold + shelf > 0 ? Math.round(sold / (sold + shelf) * 100) : 0;
+  $("#ovShelf").classList.toggle("hidden", !s); $("#ovShelf").classList.toggle("card", !!s);          // sold in the chosen period vs the selling value still in stock
+  if (s) $("#ovShelf").innerHTML = `<div class="gl"><div class="label">Sold vs still on the shelf</div><span class="pill">${HIDE ? "••" : pctSold}% sold</span></div>
+    <div class="gv">${money(shelf)} <small>still to sell</small></div>
+    <div class="gbar"><i style="width:${HIDE ? 0 : pctSold}%"></i></div>
+    <div class="gs"><span><b>${money(sold)}</b> sold</span><span><b>${money(shelf)}</b> on the shelf</span></div>`;
   $("#perfCards").innerHTML = `
     <div class="card"><div class="label">Revenue</div><div class="value">${money(r.revenue)}</div><div class="sub">${int(r.sales_count)} ${r.sales_count === 1 ? "sale" : "sales"}</div></div>
     <div class="card"><div class="label">Cost of sales</div><div class="value">${money(r.cogs)}</div><div class="sub">Cost of items sold</div></div>
