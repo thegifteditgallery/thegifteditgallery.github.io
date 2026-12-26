@@ -1910,15 +1910,22 @@ function costNote(m) {
   if (!isOwner() || !m.parts || !m.parts.length) return "";
   return "Cost: " + m.parts.map(x => nItems(x[0]) + " at " + money(x[1])).join(" + ") + (m.parts.length > 1 ? " = " + money(m.cost) : "");
 }
-/* "Sales in this period": highest amount first (quantity x price), or the latest first. The report brings the latest 100 sales, so Highest ranks those. */
-let PS_MODE = "high";
+/* "Sales in this period": highest amount first (quantity x price), or the latest first. The report brings the latest 100 sales, so Highest ranks those.
+   Shows the first 10, then "Show more" adds 20 each time; a new period starts again from 10. */
+const PS_FIRST = 10, PS_BATCH = 20;
+let PS_MODE = "high", PS_SHOW = PS_FIRST, PS_REP = null;
+function morePeriodSales() { PS_SHOW += PS_BATCH; renderPeriodSales(); }
 function renderPeriodSales(r) {
   r = r || REPORT; if (!r) return;
+  if (r !== PS_REP) { PS_REP = r; PS_SHOW = PS_FIRST; }
   const amt = m => m.qty * m.unit_price, all = r.sales || [];
-  const list = PS_MODE === "high" ? all.slice().sort((a, b) => amt(b) - amt(a) || String(b.date).localeCompare(String(a.date))) : all;
-  const cut = r.sales_total > all.length;
-  $("#periodSales").innerHTML = salesRows(list, "No sales in this period.")
-    + (cut ? `<div class="subtle" style="text-align:center;padding:8px">Showing the ${PS_MODE === "high" ? "highest of the " : ""}latest ${int(all.length)} of ${int(r.sales_total)} sales.</div>` : "");
+  const sorted = PS_MODE === "high" ? all.slice().sort((a, b) => amt(b) - amt(a) || String(b.date).localeCompare(String(a.date))) : all;
+  const list = sorted.slice(0, PS_SHOW), total = Math.max(r.sales_total || 0, all.length);
+  let foot = "";
+  if (list.length < all.length) foot = `<div style="text-align:center;margin:12px 0 4px"><div class="subtle" style="margin-bottom:8px">Showing ${int(list.length)} of ${int(total)} sales</div><button class="btn" type="button" id="psMore" onclick="morePeriodSales()">Show ${int(Math.min(PS_BATCH, all.length - list.length))} more</button></div>`;
+  else if (total > all.length) foot = `<div class="subtle" style="text-align:center;padding:8px">Showing the ${PS_MODE === "high" ? "highest of the " : ""}latest ${int(all.length)} of ${int(total)} sales.</div>`;
+  else if (total > PS_FIRST) foot = `<div class="subtle" style="text-align:center;margin:12px 0 4px">Showing all ${int(total)} sales</div>`;
+  $("#periodSales").innerHTML = salesRows(list, "No sales in this period.") + foot;
   document.querySelectorAll("#psSort button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ps === PS_MODE ? "true" : "false"));
 }
 document.addEventListener("click", e => { const b = e.target.closest("#psSort button"); if (!b) return; PS_MODE = b.dataset.ps; renderPeriodSales(); });
@@ -1942,6 +1949,19 @@ const topList = (list, empty) => list.length ? `<table>${list.map(t => `
     <tr><td><div class="name">${esc(t.name)}</div><div class="sku">${esc(t.sku)}</div></td>
     <td class="num" style="white-space:normal"><b>${int(t.units)} sold</b><div class="subtle">${money(t.revenue)} · profit ${money(t.profit)}</div></td></tr>`).join("")}</table>`
   : `<div class="empty" style="padding:18px 8px">${empty}</div>`;
+/* Top sellers (Sales tab): the first 10, then "Show more" adds 20 right below, same page; a new period starts again from 10. The report brings the top 60. */
+const TOP_FIRST = 10, TOP_BATCH = 20;
+let TOP_SHOW = TOP_FIRST, TOP_REP = null;
+function moreTop() { TOP_SHOW += TOP_BATCH; renderTopFull(); }
+function renderTopFull(r) {
+  r = r || REPORT; if (!r) return;
+  if (r !== TOP_REP) { TOP_REP = r; TOP_SHOW = TOP_FIRST; }
+  const all = r.top || [], l = all.slice(0, TOP_SHOW);
+  const foot = l.length < all.length
+    ? `<div style="text-align:center;margin:12px 0 4px"><div class="subtle" style="margin-bottom:8px">Showing ${int(l.length)} of ${int(all.length)} items</div><button class="btn" type="button" id="topMore" onclick="moreTop()">Show ${int(Math.min(TOP_BATCH, all.length - l.length))} more</button></div>`
+    : (all.length > TOP_FIRST ? `<div class="subtle" style="text-align:center;margin:12px 0 4px">Showing all ${int(all.length)} items</div>` : "");
+  $("#topFull").innerHTML = topList(l, "No sales in this period.") + foot;
+}
 /* Profit by item: biggest earners first. Starts with 10, "Show more" adds 20 each time; a new period starts again from 10. */
 const BYP_FIRST = 10, BYP_BATCH = 20;
 let BYP_SHOW = BYP_FIRST, BYP_REP = null;
@@ -2007,7 +2027,7 @@ function renderPerf() {
   $("#finTrend").innerHTML = trendHtml(r, true) || '<div class="empty" style="padding:18px 8px">A chart needs more than one day. Pick a longer period.</div>';
   $("#ovSales").innerHTML = salesRows(r.sales.slice(0, 5), "No sales in this period.", true);
   $("#top").innerHTML = topList(r.top.slice(0, 5), "No sales in this period.");
-  $("#topFull").innerHTML = topList(r.top, "No sales in this period.");
+  renderTopFull(r);
   renderPeriodSales(r);
   $("#salesCount").textContent = r.sales_total ? "· " + int(r.sales_total) : "";
   $("#byPerfume").innerHTML = byPerfumeHtml(r.by_profit || r.top, r.by_profit_total);
