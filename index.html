@@ -944,6 +944,14 @@ html{background:var(--bg)}
 .salesT td:last-child,.salesT th:last-child{position:sticky;right:0;background:var(--card)}
 @media(min-width:721px) and (max-width:1100px),(min-width:1501px){.salesT:not(.compact) th:nth-child(5),.salesT:not(.compact) td:nth-child(5){display:none}}   /* Cost: the item line still says what each piece cost */
 @media(min-width:851px) and (max-width:1000px){.salesT:not(.compact) th:nth-child(7),.salesT:not(.compact) th:nth-child(8),.salesT:not(.compact) td:nth-child(7),.salesT:not(.compact) td:nth-child(8){display:none}.salesT:not(.compact) .pb{display:block}}   /* Paid and By move under the item name */
+/* clear (x) inside the Inventory search: shows when there is text, one tap empties it */
+.sbox{position:relative;flex:1 1 300px;max-width:300px;min-width:0}
+.sbox #q{width:100%;padding-right:46px !important}
+#q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.sclear{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:var(--foot);color:var(--muted);display:grid;place-items:center;padding:0;margin:0;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.sclear[hidden]{display:none}
+.sclear svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round}
+@media(max-width:720px){.toolbar .sbox{flex:1 1 100%;max-width:none}}
 </style>
 </head>
 <body>
@@ -1111,7 +1119,7 @@ html{background:var(--bg)}
     <div class="dbar invtop" data-owner><button class="eyebtn" type="button" aria-pressed="true" aria-label="Show amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="t">Show amounts</span></button></div>
     <div class="cards six hidden" id="stockCards"></div>
     <div class="toolbar">
-      <input type="search" id="q" placeholder="Search name, brand, SKU…">
+      <span class="sbox"><input type="search" id="q" placeholder="Search name, brand, SKU…"><button type="button" class="sclear" id="qClear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
       <select id="statusFilter">
         <option value="">All stock levels</option>
         <option value="attn">Needs attention (low + out)</option>
@@ -2250,7 +2258,9 @@ function filteredInventory() {
   const rows = PRODUCTS.filter(p => (!f || (f === "attn" ? p.status !== "ok" : p.status === f)) && (!w.length || w.every(x => searchHay(p).includes(x))));
   return w.length ? rows.map((p, i) => [searchRank(p, w), i, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]) : rows;
 }
+function syncQClear() { $("#qClear").hidden = !$("#q").value; }
 function renderInventory() {
+  syncQClear();
   renderStockCards();
   const q = $("#q").value.trim().toLowerCase(), f = $("#statusFilter").value;
   const rows = filteredInventory();
@@ -2332,6 +2342,9 @@ $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDef
   const mark = () => document.body.classList.toggle("kbsearch", window.innerHeight - vv.height - vv.offsetTop > 80 && !!document.activeElement && document.activeElement.id === "q");
   document.addEventListener("focusin", () => setTimeout(mark, 0)); document.addEventListener("focusout", () => setTimeout(mark, 0)); vv.addEventListener("resize", mark);
 })();
+$("#qClear").addEventListener("pointerdown", e => e.preventDefault());      // keeps the keyboard up if it was up
+$("#qClear").addEventListener("click", () => { $("#q").value = ""; renderInventory(); });
+$("#q").addEventListener("input", syncQClear);
 $("#q").oninput = () => { cancelAnimationFrame(QRAF); QRAF = requestAnimationFrame(() => setTimeout(renderInventory, 60)); };      // wait for a pause in typing
 $("#statusFilter").onchange = renderInventory;
 
