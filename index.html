@@ -952,6 +952,13 @@ html{background:var(--bg)}
 .sclear[hidden]{display:none}
 .sclear svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round}
 @media(max-width:720px){.toolbar .sbox{flex:1 1 100%;max-width:none}}
+/* cost warning on Stock in (owner): same cost = nothing shown */
+.costwarn{font-size:12.5px;line-height:1.45;padding:9px 12px;border-radius:14px;background:var(--foot);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.costwarn.up{background:var(--low-bg);color:var(--low);box-shadow:none}
+.costwarn.down{background:var(--ok-bg);color:var(--ok);box-shadow:none}
+.costwarn.below{background:var(--out-bg);color:var(--out);box-shadow:none}
+.costwarn.hidden{display:none}
+.cwlink{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-decoration:underline;padding:0 0 0 4px;cursor:pointer;min-height:0 !important}
 </style>
 </head>
 <body>
@@ -1221,6 +1228,7 @@ html{background:var(--bg)}
       </div></div>
       <div><label id="m_qtyLabel">Quantity</label><input id="m_qty" type="number" step="1" required></div>
       <div id="priceWrap"><label id="priceLabel">Unit price</label><input id="m_price" type="number" min="0" step="any"></div>
+      <div class="full costwarn hidden" id="m_costwarn" aria-live="polite"></div>
       <div class="full hint" id="m_hint"></div>
       <div class="full" id="payWrap"><label>Paid with</label><div class="seg four" id="paySeg">
         <label><input type="radio" name="mpay" value="Cash" checked><span>Cash</span></label>
@@ -2554,8 +2562,29 @@ function syncMove(resetPrice) {
     : t === "OUT" ? (isOwner() ? "Removes from stock at the item's saved price." : "") + (Number($("#m_qty").value) > 0 && Number($("#m_price").value) >= 0 && $("#m_price").value !== "" ? (isOwner() ? "  " : "") + "Total: " + price(Number($("#m_qty").value) * Number($("#m_price").value)) : "")
     : "Correct the count after a stocktake, breakage or loss. Use a negative number to remove.";
   $("#m_hint").classList.toggle("hidden", !$("#m_hint").textContent.trim());      // nothing to say (staff, before a quantity is typed): no empty gap
-  if (resetPrice && p) $("#m_price").value = t === "OUT" ? p.sell_price : (isOwner() ? p.cost_price : "");
+  costWarn(p, t);
+  if (resetPrice && p) { $("#m_price").value = t === "OUT" ? p.sell_price : (isOwner() ? p.cost_price : ""); costWarn(p, t); }
 }
+/* Stock in, owner only: if the cost you type differs from what the newest batch cost, say so, with what it does to the margin at the current selling price. */
+function costWarn(p, t) {
+  const cw = $("#m_costwarn"); cw.className = "full costwarn hidden"; cw.innerHTML = "";
+  if (!isOwner() || !p || t !== "IN" || $("#m_price").value === "") return;
+  const last = Number(p.batches && p.batches.length ? p.batches[p.batches.length - 1].c : p.cost_price) || 0, nc = Number($("#m_price").value), sp = Number(p.sell_price) || 0;
+  if (!(last > 0) || !(nc >= 0) || Math.abs(nc - last) < 0.005) return;
+  const d = (nc - last) / last * 100, ad = Math.abs(d), pct = (d > 0 ? "+" : "−") + (ad < 1 ? ad.toFixed(1) : Math.round(ad)) + "%";
+  const mg = c => Math.round((sp - c) / sp * 100) + "%";
+  let tone, msg;
+  if (d > 0) {
+    tone = sp > 0 && nc >= sp ? "below" : "up";
+    msg = `Last bought at ${money(last)}, now ${money(nc)} (${pct}).` + (sp > 0 ? (nc >= sp ? ` That is at or above the selling price of ${price(sp)}, so each sale would lose money.` : ` At the selling price of ${price(sp)}, the margin goes from ${mg(last)} to ${mg(nc)}.`) : "");
+  } else {
+    tone = "down";
+    msg = `Cheaper than last time: ${money(last)} → ${money(nc)} (${pct}).` + (sp > 0 && sp > nc ? ` At the selling price of ${price(sp)}, the margin goes from ${mg(last)} to ${mg(nc)}.` : "");
+  }
+  cw.className = "full costwarn " + tone;
+  cw.innerHTML = `<span>${esc(msg)}</span>` + (d > 0 ? ` <button type="button" class="cwlink" data-sku="${esc(p.sku)}">Review price ›</button>` : "");
+}
+$("#m_costwarn").addEventListener("click", e => { const b = e.target.closest(".cwlink"); if (!b) return; const sku = b.dataset.sku; $("#dlgMove").close(); openProduct(sku); });
 $("#m_sku").onchange = () => syncMove(true);
 $("#m_qty").oninput = $("#m_price").oninput = () => syncMove(false);
 document.querySelectorAll("input[name=mtype]").forEach(r => r.onchange = () => syncMove(true));
