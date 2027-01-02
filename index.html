@@ -962,6 +962,84 @@ html{background:var(--bg)}
 /* the "restocked at a different cost" note on Inventory: padded so text never touches the clipped edge */
 .fifohint{margin:0 0 10px !important;font-size:10.5px;padding:9px 14px;border-radius:14px;background:var(--foot);box-shadow:inset 0 0 0 1px var(--line)}
 .fifohint b{font-weight:600;color:var(--ink)}
+/* ===== Extras (Jan 2027): goal, good news, recap, streaks, restock, slow stock, price history, leaderboard, customers, receipts, gift sets, discount ===== */
+.gx-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:var(--sh1)}
+.gx-card h3{margin:0 0 2px;font-size:15px;font-weight:600}
+.gx-card .subtle{font-size:12px}
+.gx-goal{display:flex;gap:14px;align-items:center}
+.gx-ring{position:relative;width:64px;height:64px;flex:none}
+.gx-ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.gx-ring .bg{fill:none;stroke:var(--rowline);stroke-width:7}
+.gx-ring .fg{fill:none;stroke:var(--gold);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .5s var(--ease)}
+.gx-ring.done .fg{stroke:var(--ok)}
+.gx-ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 13px var(--num)}
+.gx-goal .gx-main{min-width:0;flex:1}
+.gx-goal .gx-eyebrow{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.gx-goal .gx-big{font:600 clamp(18px,5.4vw,24px) var(--num);margin:1px 0}
+.gx-goal .gx-big small{font-size:12px;font-weight:400;color:var(--muted)}
+.gx-month{margin-top:10px;display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted)}
+.gx-bar{flex:1;height:6px;border-radius:99px;background:var(--rowline);overflow:hidden;min-width:40px}
+.gx-bar i{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.gx-bar i.ok{background:var(--ok)}
+.gx-link{background:none;border:0;padding:0;color:var(--gold-d);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;white-space:nowrap}
+:root[data-theme="dark"] .gx-link{color:var(--gold)}
+.gx-goalset{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gx-news{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:13px 14px;margin:0 0 12px;color:#2b2320;background:linear-gradient(135deg,#d9b779,#b8935a);box-shadow:var(--sh1)}
+.gx-news .ic{width:22px;height:22px;flex:none;margin-top:1px;stroke:#2b2320;fill:none}
+.gx-news b{display:block;font-size:15px}
+.gx-news span{font-size:12.5px;opacity:.9}
+.gx-news button{margin-left:auto;background:rgba(255,255,255,.35);border:0;border-radius:99px;width:26px;height:26px;flex:none;cursor:pointer;color:#2b2320;font-size:15px;line-height:1}
+.gx-rows>div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--rowline);font-size:13.5px}
+.gx-rows>div:first-child{border-top:0}
+.gx-rows .l{min-width:0}.gx-rows .l b{display:block;font-weight:600}.gx-rows .l small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+.gx-rows .r{font:600 13px var(--num);text-align:right;white-space:nowrap}
+.gx-rows .r small{display:block;font:400 11px var(--ui);color:var(--muted)}
+.gx-delta{display:inline-block;font:600 11px var(--num);padding:2px 8px;border-radius:99px;vertical-align:3px;margin-left:4px}
+.gx-delta.up{background:var(--ok-bg);color:var(--ok)}.gx-delta.down{background:var(--out-bg);color:var(--out)}
+.gx-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.gx-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--ok-bg);color:var(--ok)}
+.gx-chip.alt{background:var(--low-bg);color:var(--low)}
+.gx-big2{font:600 26px var(--num)}
+.gx-warn{background:var(--low-bg);color:var(--low);border-radius:14px;padding:10px 13px;font-size:12.5px;margin-top:10px}
+.gx-warn a,.gx-warn button{color:inherit;font-weight:600}
+.gx-tgt{margin:3px 0 0;height:6px;border-radius:99px;background:var(--rowline);overflow:hidden}
+.gx-tgt i{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.gx-tgt i.ok{background:var(--ok)}
+.gx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.gx-ph svg{width:100%;height:auto;display:block;margin:6px 0}
+.gx-ph .ln{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linejoin:round}
+.gx-ph .sp{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:4 4}
+.gx-ph .dt{fill:var(--gold)}
+.gx-ph text{fill:var(--muted);font:10px var(--ui)}
+.gx-sec{grid-column:1/-1;border-top:1px solid var(--rowline);padding-top:10px;margin-top:2px}
+.gx-sec h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:600}
+/* sale dialog */
+.gx-sets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gx-set{border:1px solid var(--line);background:var(--foot);border-radius:99px;padding:7px 13px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.gx-set b{font-weight:600}.gx-set span{color:var(--muted);margin-left:5px;font-family:var(--num)}
+.gx-pills{display:flex;flex-wrap:wrap;gap:7px}
+.gx-pill{border:1px solid var(--line);background:var(--foot);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.gx-pill[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
+:root[data-theme="dark"] .gx-pill[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2b2320}
+.gx-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gx-info{font-size:12px;color:var(--muted);margin-top:7px}.gx-info.bad{color:var(--out)}
+.gx-cust .hint{margin-top:6px}
+.gx-rcpt{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;width:min(420px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh2);padding:12px 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.gx-rcpt .t{flex:1 1 100%;font-size:12.5px;color:var(--muted)}
+.gx-wa{background:#25d366;color:#0b2e17;border:0;border-radius:99px;padding:9px 16px;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;flex:1}
+.gx-skip{background:var(--foot);border:1px solid var(--line);border-radius:99px;padding:9px 16px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+/* customers */
+.gx-cl>div{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--rowline);cursor:pointer}
+.gx-cl>div:first-child{border-top:0}
+.gx-cl b{display:block;font-weight:600;font-size:14px}.gx-cl small{color:var(--muted);font-size:12px}
+.gx-cl .r{font:600 13px var(--num);white-space:nowrap}
+.gx-q{display:flex;gap:8px;margin:8px 0 6px}
+.gx-q input{flex:1;min-width:0}
+.gx-set-row{display:grid;grid-template-columns:1fr 64px auto;gap:6px;margin-bottom:6px}
+.gx-card h3,.gx-card h4{text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;color:var(--ink);margin:0 0 2px}
+.gx-card .btn,.gx-goalset .btn{white-space:nowrap;flex:none}
+.gx-goalset h3{margin-bottom:3px}
+
 </style>
 </head>
 <body>
@@ -2606,6 +2684,7 @@ function instantSale(body) {
   if (!queueSale(body)) return false;
   delete RID.move;
   $("#dlgMove").close(); toast("Sale recorded", true, p.stock + " now in stock"); rerender();
+  if (window.gxAfter) gxAfter();
   sendWaiting(true);
   return true;
 }
@@ -2625,6 +2704,7 @@ $("#formMove").onsubmit = async e => {
   const body = {sku: $("#m_sku").value, type: document.querySelector("input[name=mtype]:checked").value,
     qty: $("#m_qty").value, unit_price: (isOwner() || $("input[name=mtype]:checked").value === "OUT") ? $("#m_price").value : "", note: $("#m_note").value, by: WHO};
   if (body.type === "OUT") { body.payment = document.querySelector("input[name=mpay]:checked").value; try { localStorage.setItem("giftedit_pay", body.payment); } catch (e) {} }
+  if (window.gxPrep) gxPrep(body);
   body.rid = rid_("move", JSON.stringify(body));
   if (body.type === "OUT" && instantSale(body)) { btn.disabled = false; btn.textContent = label; setTimeout(() => { SAVING_MOVE = false; }, 800); return; }      // a plain sale shows as done at once and is sent in the background (taps in the next moment are ignored)
   try {
@@ -2633,13 +2713,13 @@ $("#formMove").onsubmit = async e => {
     const p = PRODUCTS.find(x => x.sku === body.sku);          // show the new stock at once; the fresh copy follows
     if (p) { p.stock = r.new_stock; p.status = p.stock <= 0 ? "out" : p.stock <= p.reorder_level ? "low" : "ok";
       if ("stock_value" in p) p.stock_value = Math.round(p.stock * p.cost_price * 100) / 100; }
-    $("#dlgMove").close(); toast({IN: "Stock added", OUT: "Sale recorded", ADJUST: "Count adjusted"}[body.type] || "Recorded", true, r.new_stock + " now in stock"); rerender(); refresh();
+    $("#dlgMove").close(); toast({IN: "Stock added", OUT: "Sale recorded", ADJUST: "Count adjusted"}[body.type] || "Recorded", true, r.new_stock + " now in stock"); rerender(); refresh(); if (body.type === "OUT" && window.gxAfter) gxAfter();
   } catch (err) {
     if (err.message === OFFLINE_MSG && body.type === "OUT") {          // no internet: keep the sale on this phone and send it by itself later
       const p = PRODUCTS.find(x => x.sku === body.sku), qn = Number(body.qty);
       if (p && qn > p.stock) $("#moveErr").textContent = "Not enough stock. " + p.name + " has only " + int(p.stock) + " left.";
       else if (!(qn > 0) || qn !== Math.round(qn)) $("#moveErr").textContent = NOT_RECORDED_MSG;
-      else if (queueSale(body)) { delete RID.move; $("#dlgMove").close(); toast("Saved on this phone. It will be sent when the internet is back.", false, "", "clock"); rerender(); }
+      else if (queueSale(body)) { delete RID.move; $("#dlgMove").close(); toast("Saved on this phone. It will be sent when the internet is back.", false, "", "clock"); rerender(); if (window.gxAfter) gxAfter(); }
       else $("#moveErr").textContent = NOT_RECORDED_MSG;
     } else $("#moveErr").textContent = err.message === OFFLINE_MSG ? NOT_RECORDED_MSG : err.message;
   }
@@ -3139,6 +3219,448 @@ async function refreshApp() {
 })();
 </script>
 <script>
+/* ===== Extras (Jan 2027) =====
+   Daily goal, good-news banner, weekly recap, streaks, restock list, slow stock, price history, staff leaderboard,
+   customers and WhatsApp receipts, gift sets, discount on a sale.  Everything here is added on top of the app above:
+   it reads the same data and hooks into a few of its functions.  The backend side is the "extras" actions in Code.gs (v51/v52). */
+(function () {
+"use strict";
+const G = {data: {goal: null, targets: null, bundles: [], customers: []}, at: 0, busy: false, rep: null, repAt: 0, repBusy: false, disc: {k: "none", v: 0}, pend: null, sel: null, slowAll: false, restockAll: false, q: ""};
+window.GX = G;
+const two = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+const todayS = () => (typeof CFG === "object" && CFG && CFG.now && CFG.now.length >= 10) ? CFG.now.slice(0, 10) : ymd(new Date());
+const parseD = s => { const a = String(s).slice(0, 10).split("-").map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const diffDays = (a, b) => Math.round((parseD(a) - parseD(b)) / 864e5);
+const weekStart = s => { const d = parseD(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
+const DAYN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const seen = k => { try { return localStorage.getItem("gx_" + k) === "1"; } catch (e) { return false; } };
+const mark = k => { try { localStorage.setItem("gx_" + k, "1"); } catch (e) {} };
+const N = v => Number(v) || 0;
+const r2 = n => Math.round(n * 100) / 100;
+const biz = () => ($("#brandName") && $("#brandName").textContent.trim()) || "The Gift Edit Gallery";
+const plain = n => CUR + " " + r2(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");      // for WhatsApp text: always the real amount (the eye only hides the screen)
+
+/* ---------- loading ---------- */
+async function loadExtras(force) {
+  if (G.busy || !STARTED || !SUMMARY) return;
+  if (!force && G.at && Date.now() - G.at < 120000) return;
+  G.busy = true;
+  try {
+    const d = await request("extras", {}, true);
+    G.data = {goal: d.goal || null, targets: d.targets || null, bundles: Array.isArray(d.bundles) ? d.bundles : [], customers: Array.isArray(d.customers) ? d.customers : []};
+    G.at = Date.now();
+  } catch (e) { /* an older backend: the screens below simply have nothing saved */ G.at = Date.now() - 90000; }
+  finally { G.busy = false; }
+  renderAll();
+}
+async function loadRep(force) {
+  if (!STARTED || !SUMMARY || !isOwner() || G.repBusy) return;
+  if (!force && G.rep && Date.now() - G.repAt < 180000) return;
+  G.repBusy = true;
+  try { G.rep = await request("extrasStats", {}, true); G.repAt = Date.now(); }
+  catch (e) { G.repAt = Date.now() - 120000; }
+  finally { G.repBusy = false; }
+  renderAll();
+}
+
+/* ---------- numbers worked out from the last 100 days of sales ---------- */
+function calc() {
+  const r = G.rep; if (!r || !r.days) return null;
+  if (r._gx && r._gx.at === G.repAt && r._gx.t === todayS()) return r._gx;
+  const t = todayS(), day = {}, last = {}, first = {}, u30 = {};
+  Object.keys(r.days).forEach(d => { const x = r.days[d]; day[d] = {rev: N(x.r), profit: N(x.p), n: N(x.n), by: x.by || {}, units: x.u || {}}; });
+  Object.keys(r.skus || {}).forEach(k => { const s = r.skus[k]; last[k] = s.last || ""; first[k] = s.first || ""; u30[k] = N(s.u30); });
+  const sum = (a, b, f) => { let v = 0; Object.keys(day).forEach(d => { if (d >= a && d <= b) v += f ? f(day[d]) : day[d].rev; }); return v; };
+  const streakOf = has => { let d = t; if (!has(d)) d = addDays(d, -1); let n = 0; while (has(d) && n < 400) { n++; d = addDays(d, -1); } return n; };
+  const people = {}; Object.keys(day).forEach(d => Object.keys(day[d].by).forEach(p => { if (p) people[p] = 1; }));
+  const c = {at: G.repAt, t, day, last, first, u30, sum, people: Object.keys(people), streak: streakOf(d => day[d] && day[d].n > 0),
+    pstreak: Object.keys(people).map(p => ({name: p, n: streakOf(d => day[d] && day[d].by[p] > 0)})).sort((a, b) => b.n - a.n)};
+  r._gx = c; return c;
+}
+function restockList() {
+  const c = calc(); if (!c) return [];
+  const out = [];
+  PRODUCTS.forEach(p => {
+    const u = c.u30[p.sku] || 0; if (u < 3) return;
+    const perDay = u / 30, left = p.stock / perDay;
+    if (left <= 14) out.push({p, u, left, order: Math.max(1, Math.ceil(perDay * 30 - p.stock))});
+  });
+  return out.sort((a, b) => a.left - b.left);
+}
+function slowList() {
+  const c = calc(); if (!c) return [];
+  const cut = addDays(c.t, -90);
+  return PRODUCTS.filter(p => p.stock > 0 && (!c.last[p.sku] || c.last[p.sku].slice(0, 10) < cut) && (!c.first[p.sku] || c.first[p.sku].slice(0, 10) < cut))
+    .map(p => ({p, last: c.last[p.sku] || "", tied: p.stock * N(p.cost_price)})).sort((a, b) => b.tied - a.tied);
+}
+const ago = s => { if (!s) return "never"; const n = diffDays(todayS(), s.slice(0, 10)); return n < 1 ? "today" : n < 31 ? n + " days ago" : Math.round(n / 30) + " months ago"; };
+
+/* ---------- small dialog used by all the new screens ---------- */
+function modal(title, html, okText, onOk, left) {
+  let d = $("#gxDlg"); if (!d) { d = document.createElement("dialog"); d.id = "gxDlg"; document.body.appendChild(d); }
+  d.innerHTML = `<form method="dialog"><div class="dlg-head">${esc(title)}</div><div class="dlg-body">${html}<div class="err full" id="gxErr"></div></div>
+    <div class="dlg-foot">${left || ""}<button type="button" class="btn" data-x>Cancel</button>${okText ? `<button type="submit" class="btn primary">${esc(okText)}</button>` : ""}</div></form>`;
+  d.querySelector("[data-x]").onclick = () => d.close();
+  d.querySelector("form").onsubmit = async e => {
+    e.preventDefault(); if (!onOk) return;
+    const b = e.target.querySelector("button[type=submit]"); b.disabled = true;
+    try { if ((await onOk(d)) !== false) d.close(); } catch (x) { $("#gxErr").textContent = x.message || "Could not save."; }
+    finally { b.disabled = false; }
+  };
+  d.showModal(); const a = document.activeElement; if (a && a !== d && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur();
+  return d;
+}
+async function saveExtra(key, value) { await request("extrasSet", {key, value, by: WHO}); G.data[key] = value; }
+
+/* ---------- 1. daily goal, 2. good news, 3. recap, 4. streaks (Overview) ---------- */
+function goalHtml() {
+  const g = G.data.goal, own = isOwner();
+  if (!g || !(g.daily > 0)) return own ? `<div class="gx-card gx-goalset"><div><h3>Set a daily goal</h3><div class="subtle">A number to aim for each day. The app shows how close you are.</div></div><button class="btn sm primary" type="button" data-gx="goal">Set goal</button></div>` : "";
+  const today = N(SUMMARY && SUMMARY.revenue_today), pct = Math.min(100, Math.round(today / g.daily * 100)), C = 2 * Math.PI * 28, done = today >= g.daily;
+  let month = "";
+  if (own && g.monthly > 0 && G.rep) {
+    const c = calc(), t = todayS(), a = t.slice(0, 7) + "-01", m = c.sum(a, addDays(t, -1)) + today, mp = Math.min(100, m / g.monthly * 100);
+    month = `<div class="gx-month"><span>Month: ${esc(money(m))} of ${esc(money(g.monthly))}</span><span class="gx-bar"><i class="${m >= g.monthly ? "ok" : ""}" style="width:${mp.toFixed(1)}%"></i></span></div>`;
+  }
+  return `<div class="gx-card"><div class="gx-goal"><div class="gx-ring${done ? " done" : ""}"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="28"/><circle class="fg" cx="32" cy="32" r="28" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${pct}%</b></div>
+    <div class="gx-main"><div class="gx-eyebrow">Today's goal</div><div class="gx-big">${esc(money(today))} <small>of ${esc(money(g.daily))}</small></div>
+    <div class="subtle">${done ? "Goal reached. Well done!" : "<b>" + esc(money(g.daily - today)) + "</b> to go"}${own ? ` · <button class="gx-link" type="button" data-gx="goal">Change goal</button>` : ""}</div></div></div>${month}</div>`;
+}
+function newsItem() {
+  const g = G.data.goal, t = todayS(), today = N(SUMMARY && SUMMARY.revenue_today), own = isOwner();
+  if (g && g.daily > 0 && today >= g.daily && !seen("goal:" + t)) return {k: "goal:" + t, h: "Goal reached!", s: `${money(today)} today. Well done, team.`};
+  const c = own ? calc() : null; if (!c) return null;
+  const ms = t.slice(0, 7) + "-01", prev = Object.keys(c.day).filter(d => d >= ms && d < t).map(d => c.day[d].rev);
+  if (prev.length >= 3 && today > Math.max.apply(null, prev) && !seen("rec:" + t)) return {k: "rec:" + t, h: "New record!", s: `Best day this month: ${money(today)} from ${int(c.day[t] ? c.day[t].n : 0)} sales. Well done, team.`};
+  const w0 = weekStart(t), thisW = c.sum(w0, addDays(t, -1)) + today, past = [];
+  for (let i = 1; i <= 13; i++) { const a = addDays(w0, -7 * i); if (c.sum(a, addDays(a, 6)) > 0) past.push(c.sum(a, addDays(a, 6))); }
+  if (past.length >= 3 && thisW > Math.max.apply(null, past) && !seen("bw:" + w0)) return {k: "bw:" + w0, h: "Best week yet!", s: `${money(thisW)} so far this week, more than any week in the last three months.`};
+  const cnt = Object.keys(c.day).filter(d => d >= ms).reduce((a, d) => a + c.day[d].n, 0), k100 = Math.floor(cnt / 100);
+  if (k100 >= 1 && cnt - k100 * 100 < 8 && !seen("ms:" + ms + ":" + k100)) return {k: "ms:" + ms + ":" + k100, h: k100 * 100 + "th sale of the month!", s: "A good month. Keep going."};
+  return null;
+}
+function newsHtml() {
+  const n = newsItem(); if (!n) return "";
+  return `<div class="gx-news" role="status">${ic("star")}<div><b>${esc(n.h)}</b><span>${esc(n.s)}</span></div><button type="button" data-gx="dismiss" data-k="${esc(n.k)}" aria-label="Dismiss">×</button></div>`;
+}
+function recapHtml() {
+  const c = calc(); if (!c || !isOwner()) return "";
+  const t = c.t, dow = parseD(t).getDay(), w0 = weekStart(t), key = "recap:" + w0;
+  if (!(dow >= 1 && dow <= 3) || seen(key)) return "";
+  const a = addDays(w0, -7), b = addDays(w0, -1), pa = addDays(a, -7), pb = addDays(a, -1);
+  const rev = c.sum(a, b), prevRev = c.sum(pa, pb), n = c.sum(a, b, x => x.n);
+  if (!rev) return "";
+  const profit = c.sum(a, b, x => x.profit);
+  let bd = "", bv = 0; for (let i = 0; i < 7; i++) { const d = addDays(a, i); if (c.day[d] && c.day[d].rev > bv) { bv = c.day[d].rev; bd = d; } }
+  const units = {}; for (let i = 0; i < 7; i++) { const x = c.day[addDays(a, i)]; if (x) Object.keys(x.units).forEach(k => units[k] = (units[k] || 0) + x.units[k]); }
+  const top = Object.keys(units).sort((p, q) => units[q] - units[p])[0], rs = restockList(), sl = slowList()[0];
+  const dl = prevRev > 0 ? Math.round((rev - prevRev) / prevRev * 100) : null;
+  return `<div class="gx-card"><div class="gx-head"><h3>Last week, in short</h3><button class="gx-link" type="button" data-gx="dismiss" data-k="${esc(key)}">Got it</button></div>
+    <div class="gx-big2">${esc(money(rev))}${dl === null ? "" : `<span class="gx-delta ${dl >= 0 ? "up" : "down"}">${dl >= 0 ? "+" : ""}${dl}%</span>`}</div>
+    <div class="subtle">from ${int(n)} sales · profit ${esc(money(profit))}</div>
+    <div class="gx-rows" style="margin-top:8px">
+      ${bd ? `<div><span class="l"><b>Best day</b><small>${esc(money(bv))}</small></span><span class="r">${DAYN[parseD(bd).getDay()]}</span></div>` : ""}
+      ${top ? `<div><span class="l"><b>Best seller</b><small>${int(units[top])} sold</small></span><span class="r">${esc(top)}</span></div>` : ""}
+      ${rs.length ? `<div><span class="l"><b>Restock this week</b><small>${esc(rs.slice(0, 3).map(x => x.p.name).join(", "))}</small></span><span class="r">${rs.length} item${rs.length === 1 ? "" : "s"}</span></div>` : ""}
+      ${sl ? `<div><span class="l"><b>Stuck on the shelf</b><small>${int(sl.p.stock)} on the shelf · ${sl.last ? "last sold " + esc(ago(sl.last)) : "never sold"}</small></span><span class="r">${esc(sl.p.name)}</span></div>` : ""}
+    </div></div>`;
+}
+function chipsHtml() {
+  const c = calc(); if (!c || !isOwner()) return "";
+  const out = [];
+  if (c.streak >= 2) out.push(`<span class="gx-chip">${c.streak}-day sales streak</span>`);
+  const p = c.pstreak[0]; if (p && p.n >= 3) out.push(`<span class="gx-chip alt">${esc(p.name)}: ${p.n} days in a row</span>`);
+  return out.length ? `<div class="gx-chips">${out.join("")}</div>` : "";
+}
+
+/* ---------- 9 and 10. restock suggestions, slow-moving stock (owner Overview) ---------- */
+function restockHtml() {
+  const L = restockList(); if (!G.rep) return ""; if (!L.length) return `<div class="panel"><h2>Order this week</h2><div class="empty" style="padding:14px 6px">Nothing is about to run out.</div></div>`;
+  const shown = G.restockAll ? L : L.slice(0, 6);
+  return `<div class="panel"><h2>Order this week</h2><div class="subtle" style="margin:-4px 0 6px;font-size:12px">From how fast each item sells. These will run out within 14 days.</div><div class="gx-rows">${shown.map(x =>
+    `<div><span class="l"><b>${esc(x.p.name)}</b><small>Sold ${int(x.u)} in 30 days · ${int(x.p.stock)} left</small></span><span class="r">Order ${int(x.order)}</span></div>`).join("")}</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" type="button" data-gx="copylist">Copy as a shopping list</button>${L.length > 6 ? `<button class="btn sm" type="button" data-gx="restockall">${G.restockAll ? "Show fewer" : "Show all (" + L.length + ")"}</button>` : ""}</div></div>`;
+}
+function slowHtml() {
+  if (!G.rep) return ""; const L = slowList(); if (!L.length) return "";
+  const tied = L.reduce((a, x) => a + x.tied, 0), shown = G.slowAll ? L : L.slice(0, 6);
+  return `<div class="panel"><h2>Not selling</h2><div class="subtle" style="margin:-4px 0 6px;font-size:12px">No sale in 90 days · <b>${esc(money(tied))}</b> of your money is sitting here.</div><div class="gx-rows">${shown.map(x =>
+    `<div><span class="l"><b>${esc(x.p.name)}</b><small>${int(x.p.stock)} on the shelf · ${x.last ? "last sold " + esc(ago(x.last)) : "never sold"}</small></span><span class="r">${esc(money(x.tied))}</span></div>`).join("")}</div>
+    ${L.length > 6 ? `<div style="margin-top:10px"><button class="btn sm" type="button" data-gx="slowall">${G.slowAll ? "Show fewer" : "Show all (" + L.length + ")"}</button></div>` : ""}</div>`;
+}
+
+/* ---------- 12. staff leaderboard (Team page) ---------- */
+function boardHtml() {
+  const c = calc(); if (!c || !isOwner()) return "";
+  const t = c.t, a = t.slice(0, 7) + "-01", per = {};
+  Object.keys(c.day).forEach(d => { if (d >= a) Object.keys(c.day[d].by).forEach(p => { per[p || "(unknown)"] = (per[p || "(unknown)"] || 0) + c.day[d].by[p]; }); });
+  const tg = G.data.targets || {}, goal = N(tg.monthly), pct = N(tg.commission);
+  const rows = Object.keys(per).sort((x, y) => per[y] - per[x]);
+  return `<div class="panel"><div class="gx-head"><h2 style="margin:0">Sales this month</h2><button class="gx-link" type="button" data-gx="targets">${goal ? "Change target" : "Set a target"}</button></div>
+    <div class="subtle" style="font-size:12px;margin-bottom:4px">${goal ? "Target per person: " + esc(money(goal)) : "Who sold what this month."}</div>
+    <div class="gx-rows">${rows.length ? rows.map(p => { const v = per[p], pc = goal ? Math.round(v / goal * 100) : 0, extra = goal && pct > 0 && v > goal ? (v - goal) * pct / 100 : 0;
+      return `<div style="display:block"><div style="display:flex;justify-content:space-between"><b>${esc(p)}</b><span class="r">${esc(money(v))}${goal ? ` <small style="display:inline">· ${pc}%</small>` : ""}</span></div>${goal ? `<div class="gx-tgt"><i class="${v >= goal ? "ok" : ""}" style="width:${Math.min(100, pc)}%"></i></div>` : ""}${extra ? `<div class="subtle" style="margin-top:3px">Commission ${pct}% on the part above target: ${esc(money(extra))}</div>` : ""}</div>`; }).join("") : `<div class="empty" style="padding:12px 4px">No sales this month yet.</div>`}</div></div>`;
+}
+
+/* ---------- 11. price history (Edit item) ---------- */
+async function priceHistory(sku) {
+  const box = $("#gxPH"); if (!box) return;
+  box.innerHTML = `<h4>Cost history</h4><div class="subtle">Loading…</div>`;
+  let list = []; try { list = (await request("movements", {sku, limit: 500}, true)) || []; } catch (e) { box.innerHTML = ""; return; }
+  if ($("#p_sku").value !== sku || !$("#dlgProduct").open) return;
+  const pts = list.filter(m => m.type === "IN" && m.qty_change > 0 && m.unit_price > 0).map(m => ({d: String(m.date).slice(0, 10), c: N(m.unit_price)})).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  const p = PRODUCTS.find(x => x.sku === sku), sell = p ? N(p.sell_price) : 0;
+  const steps = []; pts.forEach(x => { if (!steps.length || Math.abs(steps[steps.length - 1].c - x.c) > 0.004) steps.push(x); });
+  if (steps.length < 2) { box.innerHTML = `<h4>Cost history</h4><div class="subtle">${steps.length ? "Cost has stayed at " + esc(money(steps[0].c)) + " since " + esc(steps[0].d) + "." : "No restocks recorded yet."}</div>`; return; }
+  const W = 300, H = 86, px = 10, lo = Math.min.apply(null, steps.map(s => s.c).concat(sell || 1e9)) * 0.92, hi = Math.max.apply(null, steps.map(s => s.c).concat(sell)) * 1.06;
+  const t0 = parseD(steps[0].d).getTime(), t1 = Math.max(Date.now(), parseD(steps[steps.length - 1].d).getTime()), xs = d => px + (parseD(d).getTime() - t0) / Math.max(1, t1 - t0) * (W - 2 * px), ys = v => H - 8 - (v - lo) / Math.max(1e-6, hi - lo) * (H - 16);
+  let path = ""; steps.forEach((s, i) => { path += (i ? "H" + xs(s.d).toFixed(1) + "V" : "M") + (i ? ys(s.c).toFixed(1) : xs(s.d).toFixed(1) + " " + ys(s.c).toFixed(1)); }); path += "H" + (W - px);
+  const first = steps[0], now = steps[steps.length - 1], chg = Math.round((now.c - first.c) / first.c * 100), mnow = sell ? Math.round((sell - now.c) / sell * 100) : null, mthen = sell ? Math.round((sell - first.c) / sell * 100) : null;
+  const mon = d => MONN[Number(d.slice(5, 7)) - 1] + " " + d.slice(0, 4);
+  box.innerHTML = `<h4>Cost history</h4><div class="gx-ph"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cost over time"><path class="ln" d="${path}"/>${sell ? `<line class="sp" x1="${px}" x2="${W - px}" y1="${ys(sell).toFixed(1)}" y2="${ys(sell).toFixed(1)}"/>` : ""}${steps.map(s => `<circle class="dt" r="3.2" cx="${xs(s.d).toFixed(1)}" cy="${ys(s.c).toFixed(1)}"/>`).join("")}</svg>
+    <div style="display:flex;justify-content:space-between" class="subtle"><span>${esc(mon(first.d))} · ${esc(money(first.c))}</span><span>${esc(mon(now.d))} · ${esc(money(now.c))}</span></div>
+    <div class="subtle" style="margin-top:5px"><b>Cost ${chg >= 0 ? "rose" : "fell"} ${Math.abs(chg)}%</b> since ${esc(mon(first.d))}.${sell ? ` Selling price is ${esc(money(sell))} (dashed line), so the margin went from ${mthen}% to ${mnow}%.` : ""}</div></div>`;
+}
+
+/* ---------- 5. customers ---------- */
+const wa = p => { let d = String(p || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.length === 10 && d[0] === "0") d = "233" + d.slice(1); else if (d.length === 9) d = "233" + d; return d; };
+const phoneOk = p => String(p || "").replace(/\D/g, "").length >= 9;
+const ckey = p => String(p || "").replace(/\D/g, "").slice(-9);
+const findCust = p => G.data.customers.find(c => ckey(c.phone) === ckey(p));
+function custQuiet() {
+  const cut = addDays(todayS(), -60);
+  return G.data.customers.filter(c => c.last && c.last.slice(0, 10) < cut && c.visits >= 1);
+}
+function renderCustomers() {
+  const sec = $("#tab-customers"); if (!sec) return;
+  const own = isOwner(), q = G.q.trim().toLowerCase(), all = G.data.customers.slice().sort((a, b) => N(b.spent) - N(a.spent) || b.visits - a.visits);
+  const list = q ? all.filter(c => (c.name + " " + c.phone).toLowerCase().includes(q)) : all, back = all.filter(c => c.visits > 1).length, quiet = custQuiet();
+  sec.innerHTML = `<div class="gx-card"><div class="gx-head"><div><h3>Customers</h3><div class="subtle">${all.length} customer${all.length === 1 ? "" : "s"} · ${back} came back more than once</div></div><button class="btn sm primary" type="button" data-gx="newcust">Add customer</button></div>
+    <div class="gx-q"><input type="search" id="gxCQ" placeholder="Search name or phone" value="${esc(G.q)}" autocomplete="off"></div>
+    <div class="gx-cl">${list.length ? list.slice(0, 200).map(c => `<div data-gx="cust" data-p="${esc(c.phone)}"><span><b>${esc(c.name || "No name")}</b><small>${esc(c.phone)} · ${int(c.visits)} visit${c.visits === 1 ? "" : "s"}${c.usual ? " · usually " + esc(c.usual) : ""}</small></span>${own ? `<span class="r">${esc(money(c.spent))}</span>` : ""}</div>`).join("") : `<div class="empty" style="padding:18px 6px">${all.length ? "No match." : "No customers yet. They are added when you type a customer's phone while recording a sale."}</div>`}</div>
+    ${quiet.length ? `<div class="gx-warn"><b>Not seen in 60 days:</b> ${esc(quiet.slice(0, 2).map(c => c.name || c.phone).join(", "))}${quiet.length > 2 ? ", +" + (quiet.length - 2) + " more" : ""}. <button class="gx-link" type="button" data-gx="quiet" style="color:inherit">Message them ›</button></div>` : ""}</div>`;
+  const i = $("#gxCQ"); if (i) i.oninput = () => { G.q = i.value; const pos = i.selectionStart; renderCustomers(); const j = $("#gxCQ"); j.focus(); j.setSelectionRange(pos, pos); };
+}
+function custDialog(p) {
+  const c = p ? findCust(p) : null, own = isOwner();
+  modal(c ? "Customer" : "Add customer", `<div class="full"><label>Name</label><input id="gxN" value="${esc(c ? c.name : "")}" autocapitalize="words"></div><div class="full"><label>Phone</label><input id="gxP" type="tel" inputmode="tel" value="${esc(c ? c.phone : "")}" ${c ? "readonly" : ""} placeholder="e.g. 024 400 0123"></div>
+    ${c ? `<div class="full subtle">${int(c.visits)} visit${c.visits === 1 ? "" : "s"}${own ? " · spent " + esc(money(c.spent)) : ""}${c.last ? " · last " + esc(c.last.slice(0, 10)) : ""}${c.usual ? " · usually " + esc(c.usual) : ""}</div>` : ""}
+    ${c ? `<div class="full"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}?text=${encodeURIComponent("Hello " + (c.name || "") + ", it's " + biz() + ". ")}">Message on WhatsApp</a></div>` : ""}`, "Save", async d => {
+    const name = d.querySelector("#gxN").value.trim(), phone = d.querySelector("#gxP").value.trim();
+    if (!phoneOk(phone)) throw new Error("Type a phone number with at least 9 digits.");
+    await request("custSave", {name, phone, visit: false, by: WHO}); await loadExtras(true); renderCustomers();
+  }, c && own ? `<button type="button" class="btn danger" id="gxDel" style="margin-right:auto">Remove</button>` : "");
+  const del = $("#gxDel"); if (del) del.onclick = async () => { del.disabled = true; try { await request("custDelete", {phone: c.phone, by: WHO}); $("#gxDlg").close(); await loadExtras(true); renderCustomers(); toast("Customer removed", true); } catch (e) { $("#gxErr").textContent = e.message; del.disabled = false; } };
+}
+function quietDialog() {
+  const list = custQuiet();
+  modal("Not seen in 60 days", `<div class="full subtle">Tap a name to open WhatsApp with a short hello. Nothing is sent until you press send there.</div><div class="full gx-cl">${list.map(c => `<div><span><b>${esc(c.name || c.phone)}</b><small>last visit ${esc(c.last.slice(0, 10))} · ${int(c.visits)} visit${c.visits === 1 ? "" : "s"}</small></span><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}?text=${encodeURIComponent("Hello " + (c.name ? c.name.split(" ")[0] : "") + ", it's " + biz() + ". We have new arrivals you may like. Come and see us soon!")}">WhatsApp</a></div>`).join("")}</div>`, null);
+  $("#gxDlg").querySelector("[data-x]").textContent = "Close";
+}
+
+/* ---------- 6. WhatsApp receipt after a sale ---------- */
+let rcptTimer = 0;
+function showReceipt(c) {
+  const old = $("#gxRcpt"); if (old) old.remove();
+  const el = document.createElement("div"); el.className = "gx-rcpt"; el.id = "gxRcpt";
+  const text = `Thank you for shopping with ${biz()}${c.name ? ", " + c.name.split(" ")[0] : ""}!\n` + c.lines.join("\n") + `\nTotal: ${plain(c.total)}${c.payment ? " (paid " + c.payment + ")" : ""}\nSee you again soon.`;
+  el.innerHTML = `<div class="t">Send ${esc(c.name || "the customer")} a receipt on WhatsApp?</div><a class="gx-wa" id="gxWa" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}?text=${encodeURIComponent(text)}" style="text-align:center;text-decoration:none">Send receipt on WhatsApp</a><button type="button" class="gx-skip">Skip</button>`;
+  document.body.appendChild(el);
+  const close = () => { clearTimeout(rcptTimer); el.remove(); };
+  el.querySelector(".gx-skip").onclick = close; el.querySelector("#gxWa").onclick = () => setTimeout(close, 400);
+  clearTimeout(rcptTimer); rcptTimer = setTimeout(close, 25000);
+}
+/* called by the sale form after a sale is recorded (one call per sale, or per item of a gift set) */
+window.gxAfter = function (done) {
+  try {
+    const c = G.pend; if (!c || !c.phone) return; G.pend = null;
+    const total = c.lines.reduce((a, l) => a + l.amount, 0);
+    const item = c.items[0] || "";
+    request("custSave", {name: c.name, phone: c.phone, amount: total, item, by: WHO, rid: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9)}, true).then(() => loadExtras(true)).catch(() => {});
+    showReceipt({name: c.name, phone: c.phone, payment: c.payment, total, lines: c.lines.map(l => l.text)});
+  } catch (e) {}
+};
+
+/* ---------- 7 and 8. gift sets and discount (sale dialog) ---------- */
+const unitFor = (b, p) => { const sumW = b.items.reduce((a, it) => { const q = PRODUCTS.find(x => x.sku === it.sku); return a + (q ? N(q.sell_price) * it.qty : 0); }, 0); return sumW > 0 ? Math.round(N(b.price) * N(p.sell_price) / sumW * 10000) / 10000 : N(p.sell_price); };
+function cogs(p, qty) { let need = qty, c = 0; (p.batches || []).forEach(b => { if (need <= 0) return; const t = Math.min(need, b.q); c += t * b.c; need -= t; }); return c + need * N(p.cost_price); }
+function ensureSaleUI() {
+  const body = $("#dlgMove .dlg-body"); if (!body || $("#gxSets")) return;
+  body.insertAdjacentHTML("afterbegin", `<div class="full gx-sets hidden" id="gxSets"></div>`);
+  $("#m_costwarn").insertAdjacentHTML("afterend", `<div class="full hidden" id="gxDisc"><label>Discount</label><div class="gx-pills" id="gxPills">
+    <button type="button" class="gx-pill" data-d="none">None</button><button type="button" class="gx-pill" data-d="p5">5%</button><button type="button" class="gx-pill" data-d="p10">10%</button><button type="button" class="gx-pill" data-d="amt">${esc(CUR)} off…</button></div>
+    <input id="gxDAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="Amount off the total" class="hidden" style="margin-top:8px"><div class="gx-info" id="gxDInfo"></div></div>`);
+  body.querySelector("#moveErr").insertAdjacentHTML("beforebegin", `<div class="full gx-cust hidden" id="gxCust"><button type="button" class="gx-link" id="gxCBtn">＋ Customer, to send a receipt</button>
+    <div class="hidden" id="gxCBox"><div class="gx-two"><input id="gxCName" placeholder="Name" list="gxCList" autocomplete="off" autocapitalize="words"><input id="gxCPhone" type="tel" inputmode="tel" placeholder="Phone, e.g. 024 400 0123"></div><div class="hint" id="gxCHint"></div></div><datalist id="gxCList"></datalist></div>`);
+  $("#gxPills").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; const k = b.dataset.d; G.disc = k === "none" ? {k: "none", v: 0} : k === "amt" ? {k: "amt", v: N($("#gxDAmt").value)} : {k: "pct", v: k === "p5" ? 5 : 10}; if (k === "amt") setTimeout(() => $("#gxDAmt").focus(), 0); syncMove(false); };
+  $("#gxDAmt").oninput = () => { G.disc = {k: "amt", v: N($("#gxDAmt").value)}; syncMove(false); };
+  $("#gxCBtn").onclick = () => { $("#gxCBtn").classList.add("hidden"); $("#gxCBox").classList.remove("hidden"); $("#gxCName").focus(); };
+  $("#gxCName").onchange = () => { const c = G.data.customers.find(x => x.name && x.name.toLowerCase() === $("#gxCName").value.trim().toLowerCase()); if (c && !$("#gxCPhone").value) { $("#gxCPhone").value = c.phone; custHint(); } };
+  $("#gxCPhone").oninput = () => { const c = phoneOk($("#gxCPhone").value) ? findCust($("#gxCPhone").value) : null; if (c && !$("#gxCName").value.trim()) $("#gxCName").value = c.name; custHint(); };
+  $("#gxSets").onclick = e => { const b = e.target.closest("[data-set]"); if (b) { const s = G.data.bundles.find(x => x.id === b.dataset.set); if (s) confirmSet(s); } else if (e.target.closest("[data-gx=sets]")) setsDialog(); };
+}
+function custHint() {
+  const v = $("#gxCPhone").value, c = phoneOk(v) ? findCust(v) : null;
+  $("#gxCHint").textContent = !v.trim() ? "" : !phoneOk(v) ? "Phone looks too short. Without a valid phone, no receipt is sent." : c ? "Returning customer: " + c.visits + " visit" + (c.visits === 1 ? "" : "s") + "." : "New customer. They will be saved.";
+}
+function saleExtras() {
+  ensureSaleUI();
+  const t = (document.querySelector("input[name=mtype]:checked") || {}).value, out = t === "OUT", own = isOwner(), p = PRODUCTS.find(x => x.sku === $("#m_sku").value);
+  const bs = G.data.bundles.filter(b => b && b.id && Array.isArray(b.items) && b.items.length);
+  $("#gxSets").classList.toggle("hidden", !(out && (bs.length || own)));
+  $("#gxSets").innerHTML = bs.map(b => `<button type="button" class="gx-set" data-set="${esc(b.id)}"><b>${esc(b.name)}</b><span>${esc(price(b.price))}</span></button>`).join("") + (own ? `<button type="button" class="gx-link" data-gx="sets">${bs.length ? "Manage gift sets" : "＋ Make a gift set"}</button>` : "");
+  $("#gxCust").classList.toggle("hidden", !out);
+  $("#gxCList").innerHTML = G.data.customers.slice(0, 300).map(c => `<option value="${esc(c.name || c.phone)}" label="${esc(c.phone)}"></option>`).join("");
+  const showD = own && out && !!p; $("#gxDisc").classList.toggle("hidden", !showD);
+  if (!showD) return;
+  const k = G.disc.k; document.querySelectorAll("#gxPills .gx-pill").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d === (k === "none" ? "none" : k === "amt" ? "amt" : "p" + G.disc.v))));
+  $("#gxDAmt").classList.toggle("hidden", k !== "amt");
+  const q = Math.max(1, N($("#m_qty").value)), base = N(p.sell_price) * q, cost = cogs(p, q), pay = N($("#m_price").value) * q;
+  if (k === "none") { $("#gxDInfo").textContent = ""; $("#gxDInfo").classList.remove("bad"); return; }
+  const prof = pay - cost, was = base - cost, bad = pay < cost || G.disc.v > (k === "amt" ? base : 100);
+  $("#gxDInfo").classList.toggle("bad", bad);
+  $("#gxDInfo").textContent = bad ? (pay < cost ? "This sells below cost: a loss of " + money(cost - pay) + "." : "That discount is too big.") : `Total ${money(pay)} · profit on this sale ${money(prof)} (was ${money(was)}) · margin ${pay > 0 ? Math.round(prof / pay * 100) : 0}%`;
+}
+function applyDisc() {
+  if (!isOwner()) return; const t = (document.querySelector("input[name=mtype]:checked") || {}).value, p = PRODUCTS.find(x => x.sku === $("#m_sku").value);
+  if (t !== "OUT" || !p) return;
+  const q = Math.max(1, N($("#m_qty").value)), base = N(p.sell_price); let u = base;
+  if (G.disc.k === "pct") u = base * (1 - G.disc.v / 100); else if (G.disc.k === "amt") u = Math.max(0, (base * q - G.disc.v) / q);
+  $("#m_price").value = String(Math.round(u * 10000) / 10000);
+}
+const _sync = syncMove;
+syncMove = function (reset) { if (reset) G.disc = {k: "none", v: 0}; else applyDisc(); _sync.apply(null, arguments); try { saleExtras(); } catch (e) {} };
+const _open = openMove;
+openMove = function () {
+  G.disc = {k: "none", v: 0}; G.pend = null; ensureSaleUI();
+  $("#gxCName").value = ""; $("#gxCPhone").value = ""; $("#gxCHint").textContent = ""; $("#gxCBox").classList.add("hidden"); $("#gxCBtn").classList.remove("hidden"); $("#gxDAmt").value = "";
+  _open.apply(null, arguments); loadExtras(false);
+};
+/* called by the sale form just before it sends: adds the discount note, remembers the customer for the receipt */
+window.gxPrep = function (body) {
+  G.pend = null; if (body.type !== "OUT") return;
+  const p = PRODUCTS.find(x => x.sku === body.sku), q = Number(body.qty), u = Number(body.unit_price);
+  if (isOwner() && G.disc.k !== "none" && G.disc.v > 0) { const tag = G.disc.k === "pct" ? G.disc.v + "% off" : plain(G.disc.v) + " off"; body.note = ("[" + tag + "] " + (body.note || "")).trim().slice(0, 200); }
+  const phone = ($("#gxCPhone") && $("#gxCPhone").value.trim()) || "", name = ($("#gxCName") && $("#gxCName").value.trim()) || "";
+  if (phoneOk(phone) && p) G.pend = {name, phone, payment: body.payment, items: [p.name], lines: [{text: q + " × " + p.name + " — " + plain(q * u), amount: q * u}]};
+};
+function confirmSet(b) {
+  const bad = b.items.find(it => { const p = PRODUCTS.find(x => x.sku === it.sku); return !p || p.stock < it.qty; });
+  if (bad) { const p = PRODUCTS.find(x => x.sku === bad.sku); toast("Not enough stock for this set" + (p ? ": " + p.name + " has " + int(p.stock) + " left" : ""), false); return; }
+  const pay = (document.querySelector("input[name=mpay]:checked") || {}).value || "Cash", phone = $("#gxCPhone").value.trim(), name = $("#gxCName").value.trim();
+  modal("Sell gift set", `<div class="full"><b>${esc(b.name)}</b> · ${esc(price(b.price))}<div class="subtle" style="margin-top:4px">${b.items.map(it => { const p = PRODUCTS.find(x => x.sku === it.sku); return esc(it.qty + " × " + (p ? p.name : it.sku)); }).join("<br>")}</div></div>
+    <div class="full subtle">Stock of each item drops as usual. Paid with ${esc(pay)}.${phoneOk(phone) ? " A receipt can be sent to " + esc(name || phone) + "." : ""}</div>`, "Sell set", async () => { await sellSet(b, pay, name, phone); });
+}
+async function sellSet(b, pay, name, phone) {
+  try { if (!WHO) await askName(); } catch (e) {}
+  const lines = [];
+  b.items.forEach((it, i) => {
+    const p = PRODUCTS.find(x => x.sku === it.sku), u = unitFor(b, p), body = {sku: p.sku, type: "OUT", qty: String(it.qty), unit_price: isOwner() ? String(u) : "", note: "Gift set: " + b.name, by: WHO, payment: pay, set: b.id};
+    body.rid = "s" + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 9);
+    if (!queueSale(body)) throw new Error("Could not save on this phone. Try again.");
+    lines.push({text: it.qty + " × " + p.name, amount: it.qty * u});
+  });
+  try { $("#dlgMove").close(); } catch (e) {}
+  toast("Gift set sold", true, b.name, null); rerender(); sendWaiting(true);
+  if (phoneOk(phone)) { G.pend = {name, phone, payment: pay, items: [b.name], lines: [{text: "1 × " + b.name + " — " + plain(b.price), amount: N(b.price)}]}; gxAfter(); }
+}
+function setsDialog() {
+  const bs = G.data.bundles;
+  modal("Gift sets", `<div class="full subtle">A gift set is a group of items sold together at one price. Stock and profit are worked out per item, as usual.</div><div class="full gx-rows">${bs.length ? bs.map(b => `<div><span class="l"><b>${esc(b.name)}</b><small>${b.items.map(it => { const p = PRODUCTS.find(x => x.sku === it.sku); return esc(it.qty + "× " + (p ? p.name : it.sku)); }).join(" + ")}</small></span><span class="r">${esc(money(b.price))}<small><button class="gx-link" type="button" data-e="${esc(b.id)}">Edit</button></small></span></div>`).join("") : `<div class="subtle">No gift sets yet.</div>`}</div>
+    <div class="full"><button class="btn sm primary" type="button" id="gxNewSet">New gift set</button></div>`, null);
+  $("#gxDlg").querySelector("[data-x]").textContent = "Close";
+  $("#gxNewSet").onclick = () => setEditor(null);
+  $("#gxDlg").querySelectorAll("[data-e]").forEach(x => x.onclick = () => setEditor(bs.find(b => b.id === x.dataset.e)));
+}
+function setEditor(b) {
+  const opts = PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)}</option>`).join(""), items = b ? b.items.slice() : [{sku: "", qty: 1}, {sku: "", qty: 1}];
+  const d = modal(b ? "Edit gift set" : "New gift set", `<div class="full"><label>Name</label><input id="gxSN" value="${esc(b ? b.name : "")}" placeholder="e.g. Her Evening Set"></div><div class="full"><label>Items</label><div id="gxSI"></div><button class="gx-link" type="button" id="gxAddI">＋ Add an item</button></div>
+    <div class="full"><label>Set price</label><input id="gxSP" type="number" min="0" step="any" inputmode="decimal" value="${b ? esc(b.price) : ""}"></div><div class="full gx-info" id="gxSInfo"></div>`, "Save", async () => {
+    const name = $("#gxSN").value.trim(), pr = N($("#gxSP").value), its = rows().filter(r => r.sku);
+    if (!name) throw new Error("Give the set a name."); if (its.length < 2) throw new Error("Choose at least two items."); if (!(pr > 0)) throw new Error("Type the set price.");
+    const sum = its.reduce((a, it) => a + N((PRODUCTS.find(x => x.sku === it.sku) || {}).sell_price) * it.qty, 0);
+    if (pr > sum) throw new Error("The set price is higher than the items cost separately (" + plain(sum) + "). A gift set is a saving.");
+    const list = G.data.bundles.filter(x => !b || x.id !== b.id).concat([{id: b ? b.id : "g" + Date.now().toString(36), name, price: pr, items: its}]);
+    await saveExtra("bundles", list); saleExtras(); setsDialog(); return false;
+  }, b ? `<button type="button" class="btn danger" id="gxSDel" style="margin-right:auto">Delete</button>` : "");
+  const rows = () => Array.from(d.querySelectorAll(".gx-set-row")).map(r => ({sku: r.querySelector("select").value, qty: Math.max(1, Math.round(N(r.querySelector("input").value)) || 1)}));
+  const draw = () => { $("#gxSI").innerHTML = items.map((it, i) => `<div class="gx-set-row"><select><option value="">Choose item…</option>${opts}</select><input type="number" min="1" step="1" value="${it.qty}"><button type="button" class="btn sm" data-r="${i}" aria-label="Remove">×</button></div>`).join("");
+    $("#gxSI").querySelectorAll(".gx-set-row").forEach((r, i) => { r.querySelector("select").value = items[i].sku; r.querySelector("select").onchange = r.querySelector("input").oninput = () => { items[i] = rows()[i]; info(); }; r.querySelector("[data-r]").onclick = () => { items.splice(i, 1); draw(); info(); }; }); };
+  const info = () => { const its = rows().filter(r => r.sku), sum = its.reduce((a, it) => a + N((PRODUCTS.find(x => x.sku === it.sku) || {}).sell_price) * it.qty, 0), cost = its.reduce((a, it) => a + cogs(PRODUCTS.find(x => x.sku === it.sku), it.qty), 0), pr = N($("#gxSP").value);
+    $("#gxSInfo").textContent = its.length ? "Separately: " + money(sum) + (pr > 0 ? " · set price " + money(pr) + " (saves " + money(sum - pr) + ") · profit on a set " + money(pr - cost) : "") : ""; };
+  draw(); $("#gxAddI").onclick = () => { items.push({sku: "", qty: 1}); draw(); }; $("#gxSP").oninput = info; info();
+  const del = $("#gxSDel"); if (del) del.onclick = async () => { del.disabled = true; try { await saveExtra("bundles", G.data.bundles.filter(x => x.id !== b.id)); saleExtras(); d.close(); setsDialog(); } catch (e) { $("#gxErr").textContent = e.message; del.disabled = false; } };
+}
+
+/* ---------- goal and target dialogs ---------- */
+function goalDialog() {
+  const g = G.data.goal || {};
+  modal("Sales goal", `<div class="full"><label>Daily goal (${esc(CUR)})</label><input id="gxG1" type="number" min="0" step="any" inputmode="decimal" value="${g.daily || ""}" placeholder="e.g. 2000"></div><div class="full"><label>Monthly goal (optional)</label><input id="gxG2" type="number" min="0" step="any" inputmode="decimal" value="${g.monthly || ""}" placeholder="e.g. 45000"></div><div class="full subtle">Shown on the Overview page. Everyone sees the daily goal; only you see the month.</div>`, "Save", async d => {
+    const daily = N(d.querySelector("#gxG1").value), monthly = N(d.querySelector("#gxG2").value);
+    if (!(daily > 0)) throw new Error("Type a daily goal.");
+    await saveExtra("goal", {daily, monthly}); renderAll();
+  });
+}
+function targetsDialog() {
+  const t = G.data.targets || {};
+  modal("Monthly target per person", `<div class="full"><label>Target (${esc(CUR)})</label><input id="gxT1" type="number" min="0" step="any" inputmode="decimal" value="${t.monthly || ""}" placeholder="e.g. 6000"></div><div class="full"><label>Commission % on sales above target (optional)</label><input id="gxT2" type="number" min="0" max="50" step="any" inputmode="decimal" value="${t.commission || ""}" placeholder="e.g. 2"></div><div class="full subtle">Only you see this page.</div>`, "Save", async d => {
+    await saveExtra("targets", {monthly: N(d.querySelector("#gxT1").value), commission: N(d.querySelector("#gxT2").value)}); renderAll();
+  });
+}
+
+/* ---------- putting it all on the page ---------- */
+function mount() {
+  const put = (id, before, after, tag) => { if ($("#" + id)) return; const el = document.createElement("div"); el.id = id; if (before) before.parentNode.insertBefore(el, before); else if (after) after.parentNode.insertBefore(el, after.nextSibling); };
+  put("gxTop", $("#ovCards")); put("gxTopS", $("#staffCards"));
+  put("gxSide", null, $("#ownerGrid")); put("gxBoard", null, document.querySelector("#tab-team .panel"));
+  if (!$("#tab-customers")) { const s = document.createElement("section"); s.id = "tab-customers"; s.className = "hidden"; $("main").appendChild(s); }
+  if (!$("#sbCust")) {
+    const t = document.querySelector('#sbNav [data-tab="team"]'); if (!t) return;
+    const b = document.createElement("button"); b.className = "sb-item hidden"; b.type = "button"; b.id = "sbCust"; b.dataset.tab = "customers"; b.title = "Customers (admin only)";
+    b.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Customers</span>`; t.parentNode.insertBefore(b, t.nextSibling);
+    b.onclick = () => { go("customers"); window.scrollTo(0, 0); };
+  }
+  if (!$("#gxPH") && $("#prodErr")) $("#prodErr").insertAdjacentHTML("beforebegin", `<div class="gx-sec hidden" id="gxPH"></div>`);
+  TITLES.customers = "Customers";
+}
+function renderAll() {
+  try {
+    mount();
+    const own = isOwner(); $("#sbCust").classList.toggle("hidden", !own);
+    const top = own ? $("#gxTop") : $("#gxTopS");
+    if (top) top.innerHTML = newsHtml() + goalHtml() + recapHtml() + chipsHtml();
+    if ($("#gxSide")) $("#gxSide").innerHTML = own ? restockHtml() + slowHtml() : "";
+    if ($("#gxBoard")) $("#gxBoard").innerHTML = own ? boardHtml() : "";
+    if (CURTAB === "customers") renderCustomers();
+  } catch (e) { if (window.console) console.warn("extras:", e); }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-gx]"); if (!b) return; const k = b.dataset.gx;
+  if (k === "goal") goalDialog(); else if (k === "targets") targetsDialog(); else if (k === "sets") setsDialog();
+  else if (k === "dismiss") { mark(b.dataset.k); renderAll(); }
+  else if (k === "restockall") { G.restockAll = !G.restockAll; renderAll(); } else if (k === "slowall") { G.slowAll = !G.slowAll; renderAll(); }
+  else if (k === "copylist") {
+    const txt = "Shopping list · " + biz() + "\n" + restockList().map(x => "• " + x.p.name + " × " + x.order).join("\n");
+    const ok = () => toast("Shopping list copied", true);
+    try { navigator.clipboard.writeText(txt).then(ok, () => { const a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch (x) {} a.remove(); }); } catch (x) { toast(txt); }
+  }
+  else if (k === "newcust") custDialog(null); else if (k === "cust") custDialog(b.dataset.p); else if (k === "quiet") quietDialog();
+});
+const _rd = renderDashboard; renderDashboard = function () { _rd.apply(null, arguments); renderAll(); loadExtras(false); loadRep(false); };
+const _st = showTab;
+showTab = function (name, local) {
+  if (name === "customers" && !isOwner()) name = "dashboard";
+  _st.call(null, name, local);
+  if (name === "customers") { loadExtras(true); renderCustomers(); }
+};
+const _op = openProduct;
+openProduct = function (sku) { _op.apply(null, arguments); try { mount(); const box = $("#gxPH"); if (!box) return; box.classList.toggle("hidden", !(sku && isOwner())); box.innerHTML = ""; if (sku && isOwner()) priceHistory(sku); } catch (e) {} };
+renderAll(); setTimeout(() => { loadExtras(false); loadRep(false); }, 600);
+})();
+
 /* small scroll marker for phones: fixed size whatever the page length, appears while scrolling, fades when you stop */
 (function(){
   if(!window.matchMedia||!matchMedia("(hover:none)").matches) return;
