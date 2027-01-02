@@ -959,6 +959,8 @@ html{background:var(--bg)}
 .costwarn.below{background:var(--out-bg);color:var(--out);box-shadow:none}
 .costwarn.hidden{display:none}
 .cwlink{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-decoration:underline;padding:0 0 0 4px;cursor:pointer;min-height:0 !important}
+/* the "restocked at a different cost" note on Inventory: padded so text never touches the clipped edge */
+.fifohint{margin:0 0 10px !important;padding:9px 14px;border-radius:14px;background:var(--foot);box-shadow:inset 0 0 0 1px var(--line)}
 </style>
 </head>
 <body>
@@ -2277,7 +2279,7 @@ function renderInventory() {
     return;
   }
   const fifoHint = isOwner() && rows.some(p => p.batches && p.batches.length > 1)
-    ? `<div class="hint" style="margin:0 0 10px">Some items were bought at different prices. The oldest items are sold first, each at the price you paid for it.</div>` : "";
+    ? `<div class="hint fifohint">Some items were restocked at a different cost. The oldest stock sells first, and each sale uses the cost of the batch it came from.</div>` : "";
   const key = q + "|" + f; if (key !== INV_KEY) { INV_KEY = key; INV_SHOW = INV_BATCH; }     // a new search starts again from the top
   const total = rows.length; rows.length > INV_SHOW && (rows.length = INV_SHOW);
   const more = total > rows.length ? `<div style="text-align:center;margin:12px 0"><div class="subtle" style="margin-bottom:8px">Showing ${rows.length} of ${total} items</div><button class="btn" id="invMore" onclick="moreInventory()">Show ${Math.min(INV_BATCH, total - rows.length)} more</button></div>` : "";
